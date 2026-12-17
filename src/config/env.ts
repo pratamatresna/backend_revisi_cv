@@ -17,11 +17,12 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error(
-    "Environment tidak valid:",
-    JSON.stringify(parsed.error.flatten().fieldErrors),
+  const fieldErrors = parsed.error.flatten().fieldErrors;
+  console.error("Environment tidak valid:", JSON.stringify(fieldErrors));
+  // Sebutkan nama variabel yang bermasalah tanpa membocorkan nilainya.
+  throw new Error(
+    `Environment tidak valid: ${Object.keys(fieldErrors).join(", ") || "cek konfigurasi"}`,
   );
-  throw new Error("Environment tidak valid");
 }
 
 export const env = parsed.data;

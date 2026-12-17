@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import app from "./app.js";
+import app from "./realApp.js";
 import { connectDb } from "./config/db.js";
 import { env, isProd } from "./config/env.js";
 import { logError, logInfo } from "./utils/logger.js";
