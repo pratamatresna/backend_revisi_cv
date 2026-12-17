@@ -6,7 +6,10 @@ import { z } from "zod";
 // mesin lokal bila tidak dikenali.
 function normalizeAiMode(value: unknown) {
   if (typeof value !== "string") return "mock";
-  const normalized = value.trim().toLowerCase();
+  const normalized = value
+    .replace(/^["']+|["']+$/g, "")
+    .trim()
+    .toLowerCase();
   if (!normalized) return "mock";
   if (normalized.startsWith("gemini") || normalized === "google") {
     return "gemini";
