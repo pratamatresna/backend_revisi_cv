@@ -17,7 +17,8 @@ const DEFAULTS: Record<
 > = {
   gemini: {
     model: "gemini-2.5-flash",
-    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+    // Native Gemini REST API: mendukung key format baru "AQ." via x-goog-api-key.
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta",
   },
   groq: {
     model: "llama-3.3-70b-versatile",
@@ -99,6 +100,35 @@ function joinTextBlocks(
     .join("\n");
 }
 
+/** Gemini native dipakai kecuali AI_BASE_URL diarahkan ke endpoint /openai. */
+function geminiNative(config: LlmConfig) {
+  if (config.provider !== "gemini") return false;
+  if (/\/openai\/?$/.test(config.baseUrl)) return false;
+  return true;
+}
+
+function geminiPartsText(payload: {
+  candidates?: {
+    content?: { parts?: { text?: string; thought?: boolean }[] };
+  }[];
+}) {
+  const parts = payload.candidates?.[0]?.content?.parts ?? [];
+  return parts
+    .filter((part) => !part.thought && typeof part.text === "string")
+    .map((part) => part.text ?? "")
+    .join("");
+}
+
+async function geminiError(response: Response) {
+  const body = await response.text().catch(() => "");
+  throw new ApiError(
+    502,
+    "LLM_FAILED",
+    `Provider AI menolak permintaan (${response.status}).`,
+    body.slice(0, 300),
+  );
+}
+
 export async function llmText(
   config: LlmConfig,
   input: ChatInput,
@@ -117,6 +147,37 @@ export async function llmText(
     return joinTextBlocks(
       response.content as unknown as { type: string; text?: string }[],
     );
+  }
+
+  if (geminiNative(config)) {
+    const response = await fetch(
+      `${config.baseUrl}/models/${encodeURIComponent(config.model)}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": config.apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: input.system }] },
+          contents: [{ role: "user", parts: [{ text: input.user }] }],
+          generationConfig: {
+            temperature: input.temperature ?? 0.2,
+            maxOutputTokens: input.maxTokens,
+          },
+        }),
+        signal: timeoutSignal(input.signal),
+      },
+    );
+
+    if (!response.ok) await geminiError(response);
+
+    const payload = (await response.json()) as {
+      candidates?: {
+        content?: { parts?: { text?: string; thought?: boolean }[] };
+      }[];
+    };
+    return geminiPartsText(payload);
   }
 
   const response = await fetch(`${config.baseUrl}/chat/completions`, {
@@ -175,6 +236,63 @@ export async function* llmStream(
         event.delta.type === "text_delta"
       ) {
         yield event.delta.text;
+      }
+    }
+    return;
+  }
+
+  if (geminiNative(config)) {
+    const response = await fetch(
+      `${config.baseUrl}/models/${encodeURIComponent(config.model)}:streamGenerateContent?alt=sse`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": config.apiKey,
+          Accept: "text/event-stream",
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: input.system }] },
+          contents: [{ role: "user", parts: [{ text: input.user }] }],
+          generationConfig: {
+            temperature: input.temperature ?? 0.4,
+            maxOutputTokens: input.maxTokens,
+          },
+        }),
+        signal: timeoutSignal(input.signal, 45_000),
+      },
+    );
+
+    if (!response.ok || !response.body) {
+      await geminiError(response);
+      return;
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (!data || data === "[DONE]") continue;
+
+        try {
+          const payload = JSON.parse(data) as Parameters<typeof geminiPartsText>[0];
+          const text = geminiPartsText(payload);
+          if (text) yield text;
+        } catch {
+          // Baris SSE parsial/keep-alive; abaikan.
+        }
       }
     }
     return;
