@@ -28,7 +28,19 @@ app.use(
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const vercelPreview =
+        typeof origin === "string" &&
+        /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.vercel\.app$/i.test(origin);
+      const localDev =
+        typeof origin === "string" &&
+        /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        vercelPreview ||
+        localDev
+      ) {
         callback(null, true);
         return;
       }

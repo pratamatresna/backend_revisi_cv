@@ -1,18 +1,27 @@
 import "dotenv/config";
 import { z } from "zod";
 
-// Terima variasi penulisan dari dashboard Vercel (huruf besar, spasi, kosong).
+// Nilai AI_MODE tidak boleh membuat server gagal boot. Terima variasi penulisan
+// dari dashboard Vercel (huruf besar, spasi, nama model, kosong) dan fallback ke
+// mesin lokal bila tidak dikenali.
+function normalizeAiMode(value: unknown) {
+  if (typeof value !== "string") return "mock";
+  const normalized = value.trim().toLowerCase();
+  if (!normalized) return "mock";
+  if (normalized.startsWith("gemini") || normalized === "google") {
+    return "gemini";
+  }
+  if (normalized.startsWith("groq")) return "groq";
+  if (normalized.startsWith("openrouter")) return "openrouter";
+  if (normalized.startsWith("anthropic") || normalized.startsWith("claude")) {
+    return "anthropic";
+  }
+  if (normalized === "heuristic") return "heuristic";
+  return "mock";
+}
+
 const aiModeSchema = z.preprocess(
-  (value) => {
-    if (typeof value !== "string") return value;
-    const normalized = value.trim().toLowerCase();
-    if (!normalized) return undefined;
-    if (normalized === "google" || normalized === "google-gemini") {
-      return "gemini";
-    }
-    if (normalized === "local" || normalized === "offline") return "mock";
-    return normalized;
-  },
+  normalizeAiMode,
   z
     .enum(["mock", "heuristic", "gemini", "groq", "openrouter", "anthropic"])
     .default("mock"),
