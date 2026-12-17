@@ -1,14 +1,29 @@
 import "dotenv/config";
 import { z } from "zod";
 
+// Terima variasi penulisan dari dashboard Vercel (huruf besar, spasi, kosong).
+const aiModeSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== "string") return value;
+    const normalized = value.trim().toLowerCase();
+    if (!normalized) return undefined;
+    if (normalized === "google" || normalized === "google-gemini") {
+      return "gemini";
+    }
+    if (normalized === "local" || normalized === "offline") return "mock";
+    return normalized;
+  },
+  z
+    .enum(["mock", "heuristic", "gemini", "groq", "openrouter", "anthropic"])
+    .default("mock"),
+);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().default(4000),
   MONGODB_URI: z.string().min(1, "MONGODB_URI wajib diisi"),
   // mock/heuristic = mesin lokal tanpa API key; sisanya provider LLM.
-  AI_MODE: z
-    .enum(["mock", "heuristic", "gemini", "groq", "openrouter", "anthropic"])
-    .default("mock"),
+  AI_MODE: aiModeSchema,
   AI_API_KEY: z.string().optional().default(""),
   AI_MODEL: z.string().optional().default(""),
   AI_BASE_URL: z.string().optional().default(""),
