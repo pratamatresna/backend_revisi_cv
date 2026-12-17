@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { rekomendasiSchema } from "./cv.validator";
+import { rekomendasiSchema } from "./cv.validator.js";
 
 export const analysisResultSchema = z.object({
   skorBagian: z

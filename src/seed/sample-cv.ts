@@ -1,4 +1,4 @@
-import type { CV, Poin } from "../types/cv";
+import type { CV, Poin } from "../types/cv.js";
 
 const p = (id: string, teksAsli: string): Poin => ({
   id,

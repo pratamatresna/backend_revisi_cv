@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { exportController } from "../controllers/export.controller";
-import { requireOwner } from "../middleware/owner.middleware";
-import { validateBody } from "../middleware/validate.middleware";
-import { exportSchema } from "../validators/cv.validator";
+import { exportController } from "../controllers/export.controller.js";
+import { requireOwner } from "../middleware/owner.middleware.js";
+import { validateBody } from "../middleware/validate.middleware.js";
+import { exportSchema } from "../validators/cv.validator.js";
 
 export const exportRoutes = Router();
 

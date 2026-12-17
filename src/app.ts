@@ -3,11 +3,11 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import mongoSanitize from "express-mongo-sanitize";
-import { allowedOrigins } from "./config/env";
-import { errorHandler } from "./middleware/error.middleware";
-import { notFound } from "./middleware/notFound.middleware";
-import { apiRouter } from "./routes";
-import { ApiError } from "./utils/ApiError";
+import { allowedOrigins } from "./config/env.js";
+import { errorHandler } from "./middleware/error.middleware.js";
+import { notFound } from "./middleware/notFound.middleware.js";
+import { apiRouter } from "./routes/index.js";
+import { ApiError } from "./utils/ApiError.js";
 
 const app = express();
 

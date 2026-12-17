@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { fieldService } from "../services/cv/field.service";
-import { asyncHandler } from "../utils/asyncHandler";
+import { fieldService } from "../services/cv/field.service.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const fieldController = {
   list: asyncHandler(async (_req: Request, res: Response) => {

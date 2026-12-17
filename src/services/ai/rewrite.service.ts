@@ -1,16 +1,16 @@
-import { env } from "../../config/env";
-import { getAnthropic } from "../../config/anthropic";
+import { env } from "../../config/env.js";
+import { getAnthropic } from "../../config/anthropic.js";
 import type {
   CV,
   GuardrailResult,
   RewriteTarget,
   TargetField,
-} from "../../types/cv";
-import { sleep } from "../../utils/sse";
-import { checkGuardrail } from "./guardrail.service";
-import { mockRewriteText } from "./mock";
-import { findTargetText } from "./points";
-import { REWRITE_SYSTEM } from "./prompts";
+} from "../../types/cv.js";
+import { sleep } from "../../utils/sse.js";
+import { checkGuardrail } from "./guardrail.service.js";
+import { mockRewriteText } from "./mock.js";
+import { findTargetText } from "./points.js";
+import { REWRITE_SYSTEM } from "./prompts.js";
 
 export type RewriteChunk =
   | { type: "delta"; text: string }

@@ -1,9 +1,9 @@
 import type { ErrorRequestHandler } from "express";
 import multer from "multer";
 import { ZodError } from "zod";
-import { isProd } from "../config/env";
-import { ApiError } from "../utils/ApiError";
-import { logError } from "../utils/logger";
+import { isProd } from "../config/env.js";
+import { ApiError } from "../utils/ApiError.js";
+import { logError } from "../utils/logger.js";
 
 export const errorHandler: ErrorRequestHandler = (
   error,

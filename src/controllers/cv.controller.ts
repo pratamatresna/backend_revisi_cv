@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import { cvService } from "../services/cv/cv.service";
-import { extractCv } from "../services/ai/extract.service";
-import { getSampleCv } from "../services/ai/mock";
-import { asyncHandler } from "../utils/asyncHandler";
+import { cvService } from "../services/cv/cv.service.js";
+import { extractCv } from "../services/ai/extract.service.js";
+import { getSampleCv } from "../services/ai/mock.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const cvController = {
   parse: asyncHandler(async (req: Request, res: Response) => {

@@ -1,10 +1,10 @@
-import { env } from "../../config/env";
-import { getAnthropic } from "../../config/anthropic";
-import { cvSchema } from "../../validators/cv.validator";
-import type { CV } from "../../types/cv";
-import { ApiError } from "../../utils/ApiError";
-import { getSampleCv } from "./mock";
-import { EXTRACT_SYSTEM } from "./prompts";
+import { env } from "../../config/env.js";
+import { getAnthropic } from "../../config/anthropic.js";
+import { cvSchema } from "../../validators/cv.validator.js";
+import type { CV } from "../../types/cv.js";
+import { ApiError } from "../../utils/ApiError.js";
+import { getSampleCv } from "./mock.js";
+import { EXTRACT_SYSTEM } from "./prompts.js";
 
 function stripJsonFence(raw: string) {
   return raw

@@ -1,4 +1,4 @@
-import type { CV, SectionKey } from "../../types/cv";
+import type { CV, SectionKey } from "../../types/cv.js";
 
 export const DEFAULT_SECTION_ORDER: SectionKey[] = [
   "profil",

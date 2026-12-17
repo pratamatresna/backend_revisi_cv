@@ -1,12 +1,12 @@
 import { Router } from "express";
-import { rewriteController } from "../controllers/rewrite.controller";
-import { requireOwner } from "../middleware/owner.middleware";
-import { aiRateLimit } from "../middleware/rateLimit.middleware";
-import { validateBody } from "../middleware/validate.middleware";
+import { rewriteController } from "../controllers/rewrite.controller.js";
+import { requireOwner } from "../middleware/owner.middleware.js";
+import { aiRateLimit } from "../middleware/rateLimit.middleware.js";
+import { validateBody } from "../middleware/validate.middleware.js";
 import {
   rewriteAllSchema,
   rewriteSchema,
-} from "../validators/cv.validator";
+} from "../validators/cv.validator.js";
 
 export const rewriteRoutes = Router();
 

@@ -1,5 +1,5 @@
 import { Schema, model } from "mongoose";
-import { CvSchema } from "./schemas/cv.schema";
+import { CvSchema } from "./schemas/cv.schema.js";
 
 const CvMasterSchema = new Schema(
   {

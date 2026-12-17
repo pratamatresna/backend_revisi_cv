@@ -3,9 +3,9 @@ import type {
   CV,
   RewriteTarget,
   TargetField,
-} from "../../types/cv";
-import { SAMPLE_CV } from "../../seed/sample-cv";
-import { collectPointRefs, findTargetText } from "./points";
+} from "../../types/cv.js";
+import { SAMPLE_CV } from "../../seed/sample-cv.js";
+import { collectPointRefs, findTargetText } from "./points.js";
 
 const FIELD_TERMS: Record<string, string[]> = {
   "ui-ux": [

@@ -1,10 +1,10 @@
-import { env } from "../../config/env";
-import { getAnthropic } from "../../config/anthropic";
-import { analysisResultSchema } from "../../validators/analysis.validator";
-import type { AnalysisResult, CV, TargetField } from "../../types/cv";
-import { logWarn } from "../../utils/logger";
-import { buildMockAnalysis } from "./mock";
-import { ANALYSIS_SYSTEM } from "./prompts";
+import { env } from "../../config/env.js";
+import { getAnthropic } from "../../config/anthropic.js";
+import { analysisResultSchema } from "../../validators/analysis.validator.js";
+import type { AnalysisResult, CV, TargetField } from "../../types/cv.js";
+import { logWarn } from "../../utils/logger.js";
+import { buildMockAnalysis } from "./mock.js";
+import { ANALYSIS_SYSTEM } from "./prompts.js";
 
 function parseJson(raw: string) {
   const firstBrace = raw.indexOf("{");

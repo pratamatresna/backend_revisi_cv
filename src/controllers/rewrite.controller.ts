@@ -1,10 +1,10 @@
 import type { Request, Response } from "express";
-import { fieldService } from "../services/cv/field.service";
-import { streamRewrite } from "../services/ai/rewrite.service";
-import { collectPointRefs, findPointInCv } from "../services/ai/points";
-import type { CV, RewriteTarget, TargetField } from "../types/cv";
-import { initSse, sendSse } from "../utils/sse";
-import { logWarn } from "../utils/logger";
+import { fieldService } from "../services/cv/field.service.js";
+import { streamRewrite } from "../services/ai/rewrite.service.js";
+import { collectPointRefs, findPointInCv } from "../services/ai/points.js";
+import type { CV, RewriteTarget, TargetField } from "../types/cv.js";
+import { initSse, sendSse } from "../utils/sse.js";
+import { logWarn } from "../utils/logger.js";
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Terjadi kesalahan AI.";

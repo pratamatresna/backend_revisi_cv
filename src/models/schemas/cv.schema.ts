@@ -1,5 +1,5 @@
 import { Schema } from "mongoose";
-import { PoinSchema } from "./poin.schema";
+import { PoinSchema } from "./poin.schema.js";
 
 const HeaderSchema = new Schema(
   {

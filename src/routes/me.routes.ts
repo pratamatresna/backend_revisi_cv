@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { versionController } from "../controllers/version.controller";
-import { requireOwner } from "../middleware/owner.middleware";
+import { versionController } from "../controllers/version.controller.js";
+import { requireOwner } from "../middleware/owner.middleware.js";
 
 export const meRoutes = Router();
 

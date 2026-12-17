@@ -1,14 +1,14 @@
 import { Router } from "express";
-import { ensureDb } from "../middleware/db.middleware";
-import { healthRoutes } from "./health.routes";
-import { uploadRoutes } from "./upload.routes";
-import { cvRoutes } from "./cv.routes";
-import { fieldRoutes } from "./field.routes";
-import { analyzeRoutes } from "./analyze.routes";
-import { rewriteRoutes } from "./rewrite.routes";
-import { versionRoutes } from "./version.routes";
-import { exportRoutes } from "./export.routes";
-import { meRoutes } from "./me.routes";
+import { ensureDb } from "../middleware/db.middleware.js";
+import { healthRoutes } from "./health.routes.js";
+import { uploadRoutes } from "./upload.routes.js";
+import { cvRoutes } from "./cv.routes.js";
+import { fieldRoutes } from "./field.routes.js";
+import { analyzeRoutes } from "./analyze.routes.js";
+import { rewriteRoutes } from "./rewrite.routes.js";
+import { versionRoutes } from "./version.routes.js";
+import { exportRoutes } from "./export.routes.js";
+import { meRoutes } from "./me.routes.js";
 
 export const apiRouter = Router();
 

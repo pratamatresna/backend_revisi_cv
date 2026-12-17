@@ -1,6 +1,6 @@
-import { targetFieldRepository } from "../../repositories/targetField.repository";
-import { FIELD_SEED } from "../../seed/fields.seed";
-import { ApiError } from "../../utils/ApiError";
+import { targetFieldRepository } from "../../repositories/targetField.repository.js";
+import { FIELD_SEED } from "../../seed/fields.seed.js";
+import { ApiError } from "../../utils/ApiError.js";
 
 const FIELD_ORDER = [
   "ui-ux",

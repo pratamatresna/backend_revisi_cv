@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import { extractTextFromFile } from "../services/document/extractText.service";
-import { asyncHandler } from "../utils/asyncHandler";
-import { ApiError } from "../utils/ApiError";
+import { extractTextFromFile } from "../services/document/extractText.service.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiError } from "../utils/ApiError.js";
 
 export const uploadController = {
   upload: asyncHandler(async (req: Request, res: Response) => {

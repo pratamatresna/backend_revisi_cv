@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildMockAnalysis } from "../services/ai/mock";
-import { checkGuardrail } from "../services/ai/guardrail.service";
-import { normalizeSectionOrder } from "../services/document/exportCv";
-import { buildFileName } from "../utils/filename";
-import { FIELD_SEED } from "../seed/fields.seed";
-import { SAMPLE_CV } from "../seed/sample-cv";
+import { buildMockAnalysis } from "../services/ai/mock.js";
+import { checkGuardrail } from "../services/ai/guardrail.service.js";
+import { normalizeSectionOrder } from "../services/document/exportCv.js";
+import { buildFileName } from "../utils/filename.js";
+import { FIELD_SEED } from "../seed/fields.seed.js";
+import { SAMPLE_CV } from "../seed/sample-cv.js";
 
 describe("guardrail", () => {
   it("menolak angka yang tidak ada di teks asli", () => {

@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { aiReady, env } from "../config/env";
-import { dbStatus } from "../config/db";
+import { aiReady, env } from "../config/env.js";
+import { dbStatus } from "../config/db.js";
 
 export function health(_req: Request, res: Response) {
   res.json({

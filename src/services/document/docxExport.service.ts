@@ -12,8 +12,8 @@ import {
   TextRun,
   WidthType,
 } from "docx";
-import type { CV, SectionKey } from "../../types/cv";
-import { applyDecisions } from "./exportCv";
+import type { CV, SectionKey } from "../../types/cv.js";
+import { applyDecisions } from "./exportCv.js";
 
 type Photo = {
   data: Buffer;

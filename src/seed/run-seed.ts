@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
-import { env } from "../config/env";
-import { connectDb } from "../config/db";
-import { FIELD_SEED } from "./fields.seed";
-import { targetFieldRepository } from "../repositories/targetField.repository";
+import { env } from "../config/env.js";
+import { connectDb } from "../config/db.js";
+import { FIELD_SEED } from "./fields.seed.js";
+import { targetFieldRepository } from "../repositories/targetField.repository.js";
 
 async function main() {
   await connectDb(env.MONGODB_URI);

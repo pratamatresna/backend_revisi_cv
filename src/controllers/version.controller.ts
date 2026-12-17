@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { versionService } from "../services/cv/version.service";
-import { asyncHandler } from "../utils/asyncHandler";
+import { versionService } from "../services/cv/version.service.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const versionController = {
   create: asyncHandler(async (req: Request, res: Response) => {

@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
-import app from "./app";
-import { connectDb } from "./config/db";
-import { env, isProd } from "./config/env";
-import { logError, logInfo } from "./utils/logger";
+import app from "./app.js";
+import { connectDb } from "./config/db.js";
+import { env, isProd } from "./config/env.js";
+import { logError, logInfo } from "./utils/logger.js";
 
 async function start() {
   try {

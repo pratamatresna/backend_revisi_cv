@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import type { ZodTypeAny } from "zod";
-import { ApiError } from "../utils/ApiError";
+import { ApiError } from "../utils/ApiError.js";
 
 export function validateBody(schema: ZodTypeAny): RequestHandler {
   return (req, _res, next) => {

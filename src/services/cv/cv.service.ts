@@ -1,6 +1,6 @@
-import { cvMasterRepository } from "../../repositories/cvMaster.repository";
-import type { CV } from "../../types/cv";
-import { ApiError } from "../../utils/ApiError";
+import { cvMasterRepository } from "../../repositories/cvMaster.repository.js";
+import type { CV } from "../../types/cv.js";
+import { ApiError } from "../../utils/ApiError.js";
 
 export const cvService = {
   async getMaster(ownerKey: string) {

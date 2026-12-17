@@ -1,7 +1,7 @@
 import { extractText, getDocumentProxy } from "unpdf";
 import mammoth from "mammoth";
 import { fileTypeFromBuffer } from "file-type";
-import { ApiError } from "../../utils/ApiError";
+import { ApiError } from "../../utils/ApiError.js";
 
 export async function extractTextFromFile(
   buffer: Buffer,

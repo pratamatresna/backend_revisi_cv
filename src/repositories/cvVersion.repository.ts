@@ -1,5 +1,5 @@
-import { CvVersion } from "../models/CvVersion";
-import type { CV, Keputusan, PointSection } from "../types/cv";
+import { CvVersion } from "../models/CvVersion.js";
+import type { CV, Keputusan, PointSection } from "../types/cv.js";
 
 type CreateVersionInput = {
   ownerKey: string;

@@ -1,4 +1,4 @@
-import type { TargetField } from "../types/cv";
+import type { TargetField } from "../types/cv.js";
 
 const defaultOrder = [
   "profil",

@@ -1,5 +1,5 @@
-import { TargetField } from "../models/TargetField";
-import type { TargetField as TargetFieldType } from "../types/cv";
+import { TargetField } from "../models/TargetField.js";
+import type { TargetField as TargetFieldType } from "../types/cv.js";
 
 export const targetFieldRepository = {
   listActive() {

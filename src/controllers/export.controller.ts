@@ -1,10 +1,10 @@
 import type { Request, Response } from "express";
-import { versionService } from "../services/cv/version.service";
-import { generatePdf } from "../services/document/pdfExport.service";
-import { generateDocx } from "../services/document/docxExport.service";
-import type { CV } from "../types/cv";
-import { buildFileName } from "../utils/filename";
-import { asyncHandler } from "../utils/asyncHandler";
+import { versionService } from "../services/cv/version.service.js";
+import { generatePdf } from "../services/document/pdfExport.service.js";
+import { generateDocx } from "../services/document/docxExport.service.js";
+import type { CV } from "../types/cv.js";
+import { buildFileName } from "../utils/filename.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
 type ExportVersion = {
   cv: CV;

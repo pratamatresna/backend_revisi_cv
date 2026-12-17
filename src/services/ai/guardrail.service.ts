@@ -1,4 +1,4 @@
-import type { GuardrailResult } from "../../types/cv";
+import type { GuardrailResult } from "../../types/cv.js";
 
 function extractNumbers(text: string) {
   return [...text.matchAll(/\b\d+(?:[.,]\d+)?%?\b/g)].map((match) => match[0]);

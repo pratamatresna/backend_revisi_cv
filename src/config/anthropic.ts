@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { env } from "./env";
-import { ApiError } from "../utils/ApiError";
+import { env } from "./env.js";
+import { ApiError } from "../utils/ApiError.js";
 
 let client: Anthropic | null = null;
 

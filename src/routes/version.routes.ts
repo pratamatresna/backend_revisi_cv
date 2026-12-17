@@ -1,12 +1,12 @@
 import { Router } from "express";
-import { versionController } from "../controllers/version.controller";
-import { requireOwner } from "../middleware/owner.middleware";
-import { validateBody, validateParams } from "../middleware/validate.middleware";
+import { versionController } from "../controllers/version.controller.js";
+import { requireOwner } from "../middleware/owner.middleware.js";
+import { validateBody, validateParams } from "../middleware/validate.middleware.js";
 import {
   versionCreateSchema,
   versionIdParamSchema,
   versionUpdateSchema,
-} from "../validators/cv.validator";
+} from "../validators/cv.validator.js";
 
 export const versionRoutes = Router();
 

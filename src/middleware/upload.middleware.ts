@@ -1,6 +1,6 @@
 import multer from "multer";
-import { env } from "../config/env";
-import { ApiError } from "../utils/ApiError";
+import { env } from "../config/env.js";
+import { ApiError } from "../utils/ApiError.js";
 
 const maxBytes = Math.min(env.MAX_UPLOAD_MB, 4) * 1024 * 1024;
 

@@ -1,5 +1,5 @@
 import rateLimit from "express-rate-limit";
-import { env } from "../config/env";
+import { env } from "../config/env.js";
 
 export const aiRateLimit = rateLimit({
   windowMs: env.RATE_LIMIT_WINDOW_MS,

@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
-import { connectDb } from "../config/db";
-import { env } from "../config/env";
-import { ApiError } from "../utils/ApiError";
-import { logError } from "../utils/logger";
+import { connectDb } from "../config/db.js";
+import { env } from "../config/env.js";
+import { ApiError } from "../utils/ApiError.js";
+import { logError } from "../utils/logger.js";
 
 export async function ensureDb(
   req: Request,

@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { cvController } from "../controllers/cv.controller";
-import { requireOwner } from "../middleware/owner.middleware";
-import { validateBody } from "../middleware/validate.middleware";
+import { cvController } from "../controllers/cv.controller.js";
+import { requireOwner } from "../middleware/owner.middleware.js";
+import { validateBody } from "../middleware/validate.middleware.js";
 import {
   masterSaveSchema,
   parseSchema,
-} from "../validators/cv.validator";
+} from "../validators/cv.validator.js";
 
 export const cvRoutes = Router();
 

@@ -1,5 +1,5 @@
-import type { CV, PointSection, Poin, RewriteTarget } from "../../types/cv";
-import { ApiError } from "../../utils/ApiError";
+import type { CV, PointSection, Poin, RewriteTarget } from "../../types/cv.js";
+import { ApiError } from "../../utils/ApiError.js";
 
 export type PointRef = {
   section: PointSection;

@@ -1,7 +1,7 @@
-import { cvMasterRepository } from "../../repositories/cvMaster.repository";
-import { cvVersionRepository } from "../../repositories/cvVersion.repository";
-import type { CV, Keputusan, PointSection } from "../../types/cv";
-import { ApiError } from "../../utils/ApiError";
+import { cvMasterRepository } from "../../repositories/cvMaster.repository.js";
+import { cvVersionRepository } from "../../repositories/cvVersion.repository.js";
+import type { CV, Keputusan, PointSection } from "../../types/cv.js";
+import { ApiError } from "../../utils/ApiError.js";
 
 type VersionInput = {
   bidangId: string;

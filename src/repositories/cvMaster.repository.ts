@@ -1,5 +1,5 @@
-import { CvMaster } from "../models/CvMaster";
-import type { CV } from "../types/cv";
+import { CvMaster } from "../models/CvMaster.js";
+import type { CV } from "../types/cv.js";
 
 export const cvMasterRepository = {
   findByOwner(ownerKey: string) {

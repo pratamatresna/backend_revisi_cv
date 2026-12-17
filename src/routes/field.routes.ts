@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { fieldController } from "../controllers/field.controller";
+import { fieldController } from "../controllers/field.controller.js";
 
 export const fieldRoutes = Router();
 
