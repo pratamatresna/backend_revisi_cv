@@ -1,6 +1,32 @@
 import { z } from "zod";
 import { rekomendasiSchema } from "./cv.validator.js";
 
+export const compactAnalysisSchema = z.object({
+  poin: z
+    .array(
+      z.object({
+        id: z.string(),
+        skor: z.number().min(0).max(100),
+        rekomendasi: rekomendasiSchema,
+        alasan: z.string().default(""),
+      }),
+    )
+    .default([]),
+  profil: z
+    .object({
+      skor: z.number().min(0).max(100),
+      rekomendasi: rekomendasiSchema,
+      alasan: z.string().default(""),
+    })
+    .optional(),
+  keahlian: z
+    .object({
+      urutan: z.array(z.string()).default([]),
+      saranBaru: z.array(z.string()).default([]),
+    })
+    .optional(),
+});
+
 export const analysisResultSchema = z.object({
   skorBagian: z
     .array(

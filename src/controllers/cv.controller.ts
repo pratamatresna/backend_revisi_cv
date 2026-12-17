@@ -6,7 +6,10 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const cvController = {
   parse: asyncHandler(async (req: Request, res: Response) => {
-    const { cv, mode } = await extractCv(req.body.text as string);
+    const { cv, mode } = await extractCv(req.body.text as string, {
+      filename: req.body.filename as string | undefined,
+      photo: req.body.photo as string | undefined,
+    });
     res.json({ success: true, data: { cv, mode } });
   }),
 

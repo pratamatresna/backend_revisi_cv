@@ -48,26 +48,42 @@ export function applyDecisions(cv: CV, order: string[]) {
 
   const cleanPoints = (points: CV["pendidikan"][number]["poin"]) =>
     points
-      .filter((point) => point.keputusan !== "buang")
+      .filter(
+        (point) => point.keputusan !== "buang" && resolvedText(point).trim(),
+      )
       .map((point) => ({
         ...point,
         teksAsli: resolvedText(point),
       }));
 
+  // Pendidikan tetap ditampilkan walau poinnya habis dibuang.
   cloned.pendidikan = cloned.pendidikan.map((entry) => ({
     ...entry,
     poin: cleanPoints(entry.poin),
   }));
 
-  cloned.pengalamanKerja = cloned.pengalamanKerja.map((entry) => ({
-    ...entry,
-    poin: cleanPoints(entry.poin),
-  }));
+  cloned.pengalamanKerja = cloned.pengalamanKerja
+    .map((entry) => ({
+      ...entry,
+      poin: cleanPoints(entry.poin),
+    }))
+    .filter((entry, index) => {
+      const original = cv.pengalamanKerja[index];
+      // Sembunyikan entri yang seluruh poinnya dibuang.
+      return entry.poin.length > 0 || original.poin.length === 0;
+    });
 
-  cloned.pengalamanOrganisasi = cloned.pengalamanOrganisasi.map((entry) => ({
-    ...entry,
-    poin: cleanPoints(entry.poin),
-  }));
+  cloned.pengalamanOrganisasi = cloned.pengalamanOrganisasi
+    .map((entry) => ({
+      ...entry,
+      poin: cleanPoints(entry.poin),
+    }))
+    .filter((entry, index) => {
+      const original = cv.pengalamanOrganisasi[index];
+      if (entry.poin.length > 0) return true;
+      if (entry.deskripsi?.trim()) return true;
+      return original.poin.length === 0;
+    });
 
   return {
     cv: cloned,

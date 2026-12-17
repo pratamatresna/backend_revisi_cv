@@ -1,10 +1,17 @@
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildMockAnalysis } from "../services/ai/mock.js";
+import { heuristicExtract } from "../services/ai/heuristicExtract.js";
 import { checkGuardrail } from "../services/ai/guardrail.service.js";
-import { normalizeSectionOrder } from "../services/document/exportCv.js";
+import {
+  applyDecisions,
+  normalizeSectionOrder,
+} from "../services/document/exportCv.js";
+import { encodePng } from "../services/document/photo.service.js";
 import { buildFileName } from "../utils/filename.js";
 import { FIELD_SEED } from "../seed/fields.seed.js";
 import { SAMPLE_CV } from "../seed/sample-cv.js";
+import type { CV } from "../types/cv.js";
 
 describe("guardrail", () => {
   it("menolak angka yang tidak ada di teks asli", () => {
@@ -65,4 +72,202 @@ describe("buildFileName", () => {
       "CV_Raka-Pratama_UIUX-Designer.pdf",
     );
   });
+});
+
+describe("heuristicExtract", () => {
+  const text = `Muhammad Agung Pratama Tresna
+Kontak : (+62) 822 9987 0842
+Email : pratama.tresna08@gmail.com
+LinkedIn : https://www.linkedin.com/in/muhammad-agung-pratama-tresna/
+Portofolio : https://pratamatresna.github.io/portfolio-tailwindcss/
+Domisili : Jakarta Selatan
+
+PROFIL
+Lulusan Teknik Komputer dari Universitas Syiah Kuala.
+
+PENDIDIKAN
+Sarjana Teknik Komputer | 2023
+• IPK : 3.56/ 4.00
+Bidang | Teknologi Multimedia
+
+PENGALAMAN KERJA
+Elite Educator PT Alhazen academy | Jakarta selatan
+Juli 2025 – Sekarang
+• Mengajar konsep dasar pemrograman dan membimbing penyelesaian masalah IT.
+• Memberikan instruksi berbagai bahasa pemrograman.
+
+UI/UX Design PT Sofco Graha | Jakarta pusat
+Februari 2025 - Juli 2025
+• Melakukan riset pengguna dan pengujian kegunaan aplikasi.
+
+PENGALAMAN ORGANISASI
+Anggota | HIMATEKKOM April 2021 – April 2023
+Sebagai anggota aktif HIMATEKKOM, saya bertanggung jawab atas desain feed Instagram resmi.
+
+KEAHLIAN
+Bahasa : Indonesia, English
+Software : Microsoft Office, Figma
+Portofolio : https://pratamatresna.github.io/portfolio-tailwindcss/
+Lainnya : Data Science | Problem-Solving`;
+
+  it("mengambil nama asli, kontak, dan periode dengan benar", () => {
+    const cv = heuristicExtract({ text, filename: "CV_Lain.pdf" });
+    expect(cv.header.nama).toBe("Muhammad Agung Pratama Tresna");
+    expect(cv.header.nama).not.toBe("Raka Pratama");
+    expect(cv.header.email).toBe("pratama.tresna08@gmail.com");
+    expect(cv.header.domisili).toBe("Jakarta Selatan");
+    expect(cv.profil).toContain("Universitas Syiah Kuala");
+    expect(cv.pendidikan[0].bidang).toBe("Teknologi Multimedia");
+    expect(cv.pengalamanKerja[0]).toMatchObject({
+      jabatan: "Elite Educator",
+      perusahaan: "PT Alhazen academy",
+      mulai: "Juli 2025",
+      selesai: "Sekarang",
+    });
+    expect(cv.pengalamanKerja[1]).toMatchObject({
+      jabatan: "UI/UX Design",
+      perusahaan: "PT Sofco Graha",
+      mulai: "Februari 2025",
+      selesai: "Juli 2025",
+    });
+    expect(cv.pengalamanOrganisasi).toHaveLength(1);
+    expect(cv.pengalamanOrganisasi[0].organisasi).toBe("HIMATEKKOM");
+    expect(cv.keahlian.software).toContain("Figma");
+  });
+
+  it("menyimpan foto yang diberikan ke header tanpa ditimpa", () => {
+    const photo = "data:image/png;base64,AAAA";
+    const cv = heuristicExtract({ text, photo });
+    expect(cv.header.foto).toBe(photo);
+  });
+
+  it("memakai nama dari nama file bila badan teks tidak memuat nama", () => {
+    const cv = heuristicExtract({
+      text: "PROFIL\nHanya ringkasan tanpa nama.\n",
+      filename: "CV_Budi_Santoso.pdf",
+    });
+    expect(cv.header.nama).toBe("Budi Santoso");
+  });
+});
+
+describe("applyDecisions", () => {
+  function baseCv(): CV {
+    return {
+      header: {
+        nama: "Muhammad Agung Pratama Tresna",
+        kontak: "08",
+        email: "a@b.c",
+        domisili: "Jakarta",
+      },
+      profil: "Profil asli",
+      profilKeputusan: "pakai-asli",
+      pendidikan: [
+        {
+          id: "p1",
+          gelar: "Sarjana",
+          tahun: "2023",
+          poin: [{ id: "pt1", teksAsli: "IPK 3.56", keputusan: "buang" }],
+        },
+      ],
+      pengalamanKerja: [
+        {
+          id: "k1",
+          jabatan: "Admin",
+          perusahaan: "PT A",
+          lokasi: "Jakarta",
+          mulai: "2023",
+          selesai: "2024",
+          poin: [
+            { id: "kp1", teksAsli: "Poin tidak relevan", keputusan: "buang" },
+          ],
+        },
+        {
+          id: "k2",
+          jabatan: "Guru",
+          perusahaan: "PT B",
+          lokasi: "Jakarta",
+          mulai: "2024",
+          selesai: "2025",
+          poin: [
+            {
+              id: "kp2",
+              teksAsli: "Mengajar",
+              teksRevisi: "Mengajar pemrograman dasar",
+              keputusan: "terima-revisi",
+            },
+            { id: "kp3", teksAsli: "Buang", keputusan: "buang" },
+          ],
+        },
+      ],
+      pengalamanOrganisasi: [
+        {
+          id: "o1",
+          peran: "Anggota",
+          organisasi: "Himatekkom",
+          mulai: "2021",
+          selesai: "2023",
+          poin: [{ id: "op1", teksAsli: "Konten", keputusan: "buang" }],
+        },
+        {
+          id: "o2",
+          peran: "Anggota",
+          organisasi: "Seulanga",
+          mulai: "2021",
+          selesai: "2023",
+          deskripsi: "Paragraf organisasi.",
+          poin: [{ id: "op2", teksAsli: "Konten", keputusan: "buang" }],
+        },
+      ],
+      keahlian: { bahasa: [], software: [], lainnya: [] },
+    };
+  }
+
+  it("membuang poin dan menyembunyikan entri kerja yang kosong", () => {
+    const result = applyDecisions(baseCv(), []);
+    expect(result.cv.pengalamanKerja).toHaveLength(1);
+    expect(result.cv.pengalamanKerja[0].id).toBe("k2");
+    expect(result.cv.pengalamanKerja[0].poin).toHaveLength(1);
+    expect(result.cv.pengalamanKerja[0].poin[0].teksAsli).toBe(
+      "Mengajar pemrograman dasar",
+    );
+    // Pendidikan tetap ada meski poinnya dibuang.
+    expect(result.cv.pendidikan).toHaveLength(1);
+    expect(result.cv.pendidikan[0].poin).toHaveLength(0);
+  });
+
+  it("mempertahankan organisasi yang masih punya deskripsi", () => {
+    const result = applyDecisions(baseCv(), []);
+    expect(result.cv.pengalamanOrganisasi).toHaveLength(1);
+    expect(result.cv.pengalamanOrganisasi[0].id).toBe("o2");
+  });
+});
+
+describe("encodePng", () => {
+  it("menghasilkan signature PNG dan IHDR yang benar", () => {
+    const png = encodePng(Buffer.alloc(4 * 4 * 3, 255), 4, 4, 3);
+    expect([...png.subarray(0, 8)]).toEqual([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ]);
+    expect(png.subarray(12, 16).toString("latin1")).toBe("IHDR");
+    expect(png.readUInt32BE(16)).toBe(4);
+    expect(png.readUInt32BE(20)).toBe(4);
+  });
+});
+
+describe("ekstraksi foto PDF nyata", () => {
+  const pdfPath =
+    "/Users/zyrant/Downloads/CV_Muhammad Agung Pratama Tresna.pdf";
+
+  it.skipIf(!existsSync(pdfPath))(
+    "mengambil foto profil dari CV PDF pengguna",
+    async () => {
+      const { extractPhotoFromPdf } = await import(
+        "../services/document/photo.service.js"
+      );
+      const photo = extractPhotoFromPdf(readFileSync(pdfPath));
+      expect(photo).toBeDefined();
+      expect(photo).toMatch(/^data:image\/(png|jpeg);base64,/);
+      expect(photo!.length).toBeGreaterThan(5_000);
+    },
+  );
 });

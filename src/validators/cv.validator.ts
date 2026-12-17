@@ -85,6 +85,12 @@ export const cvSchema = z.object({
 
 export const parseSchema = z.object({
   text: z.string().min(1).max(200_000),
+  filename: z.string().max(300).optional(),
+  photo: z
+    .string()
+    .max(3_000_000)
+    .regex(/^data:image\/(png|jpe?g|gif|bmp);base64,/i, "Foto tidak valid")
+    .optional(),
 });
 
 export const masterSaveSchema = z.object({

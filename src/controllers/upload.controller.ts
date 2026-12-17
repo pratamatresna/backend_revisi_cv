@@ -25,6 +25,8 @@ export const uploadController = {
       data: {
         text: extracted.text,
         meta: extracted.meta,
+        photo: extracted.photo,
+        filename: req.file.originalname,
         warning,
       },
     });

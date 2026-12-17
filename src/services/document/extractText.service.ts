@@ -2,6 +2,10 @@ import { extractText, getDocumentProxy } from "unpdf";
 import mammoth from "mammoth";
 import { fileTypeFromBuffer } from "file-type";
 import { ApiError } from "../../utils/ApiError.js";
+import {
+  extractPhotoFromDocx,
+  extractPhotoFromPdf,
+} from "./photo.service.js";
 
 export async function extractTextFromFile(
   buffer: Buffer,
@@ -19,6 +23,7 @@ export async function extractTextFromFile(
       return {
         text: String(text).trim(),
         meta: { kind: "pdf" as const, pages: totalPages },
+        photo: extractPhotoFromPdf(buffer),
       };
     } catch {
       throw new ApiError(
@@ -36,9 +41,11 @@ export async function extractTextFromFile(
   ) {
     try {
       const result = await mammoth.extractRawText({ buffer });
+      const photo = await extractPhotoFromDocx(buffer);
       return {
         text: result.value.trim(),
         meta: { kind: "docx" as const, pages: null },
+        photo,
       };
     } catch {
       throw new ApiError(

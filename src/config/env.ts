@@ -5,8 +5,14 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().default(4000),
   MONGODB_URI: z.string().min(1, "MONGODB_URI wajib diisi"),
+  // mock/heuristic = mesin lokal tanpa API key; sisanya provider LLM.
+  AI_MODE: z
+    .enum(["mock", "heuristic", "gemini", "groq", "openrouter", "anthropic"])
+    .default("mock"),
+  AI_API_KEY: z.string().optional().default(""),
+  AI_MODEL: z.string().optional().default(""),
+  AI_BASE_URL: z.string().optional().default(""),
   ANTHROPIC_API_KEY: z.string().optional().default(""),
-  AI_MODE: z.enum(["mock", "anthropic"]).default("mock"),
   ANTHROPIC_MODEL: z.string().default("claude-sonnet-4-20250514"),
   CLIENT_ORIGIN: z.string().default("http://localhost:5173"),
   MAX_UPLOAD_MB: z.coerce.number().default(4),
@@ -27,8 +33,36 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 export const isProd = env.NODE_ENV === "production";
-export const aiReady =
-  env.AI_MODE === "anthropic" && Boolean(env.ANTHROPIC_API_KEY.trim());
+
+function providerKey(mode: typeof env.AI_MODE) {
+  if (mode === "gemini") {
+    return (
+      env.AI_API_KEY.trim() ||
+      (process.env.GEMINI_API_KEY ?? "").trim() ||
+      (process.env.GOOGLE_API_KEY ?? "").trim()
+    );
+  }
+  if (mode === "groq") {
+    return env.AI_API_KEY.trim() || (process.env.GROQ_API_KEY ?? "").trim();
+  }
+  if (mode === "openrouter") {
+    return env.AI_API_KEY.trim() || (process.env.OPENROUTER_API_KEY ?? "").trim();
+
+  }
+  if (mode === "anthropic") {
+    return env.AI_API_KEY.trim() || env.ANTHROPIC_API_KEY.trim();
+  }
+  return "";
+}
+
+export const llmReady =
+  env.AI_MODE !== "mock" &&
+  env.AI_MODE !== "heuristic" &&
+  Boolean(providerKey(env.AI_MODE));
+
+// Nama lama tetap diekspor agar konsumen health tidak perlu diubah sekaligus.
+export const aiReady = llmReady;
+
 export const allowedOrigins = env.CLIENT_ORIGIN.split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);

@@ -1,13 +1,13 @@
-import { env } from "../../config/env.js";
-import { getAnthropic } from "../../config/anthropic.js";
 import type {
   CV,
   GuardrailResult,
   RewriteTarget,
   TargetField,
 } from "../../types/cv.js";
+import { logWarn } from "../../utils/logger.js";
 import { sleep } from "../../utils/sse.js";
 import { checkGuardrail } from "./guardrail.service.js";
+import { getLlmConfig, llmStream } from "./llm.js";
 import { mockRewriteText } from "./mock.js";
 import { findTargetText } from "./points.js";
 import { REWRITE_SYSTEM } from "./prompts.js";
@@ -15,6 +15,28 @@ import { REWRITE_SYSTEM } from "./prompts.js";
 export type RewriteChunk =
   | { type: "delta"; text: string }
   | { type: "done"; text: string; guardrail: GuardrailResult };
+
+async function* localRewrite(
+  text: string,
+  rewritten: string,
+  signal?: AbortSignal,
+): AsyncGenerator<RewriteChunk> {
+  for (const chunk of rewritten.split(/(\s+)/)) {
+    if (signal?.aborted) {
+      throw Object.assign(new Error("Stream dibatalkan"), {
+        name: "AbortError",
+      });
+    }
+    await sleep(8);
+    if (chunk) yield { type: "delta", text: chunk };
+  }
+
+  yield {
+    type: "done",
+    text: rewritten,
+    guardrail: checkGuardrail(text, rewritten),
+  };
+}
 
 export async function* streamRewrite(input: {
   cv: CV;
@@ -25,67 +47,48 @@ export async function* streamRewrite(input: {
 }): AsyncGenerator<RewriteChunk> {
   const { cv, field, jobDescription, target, signal } = input;
   const { text, label } = findTargetText(cv, target);
+  const config = getLlmConfig();
 
-  if (env.AI_MODE === "mock") {
-    const rewritten = mockRewriteText(cv, field, target);
+  if (!config) {
+    yield* localRewrite(text, mockRewriteText(cv, field, target), signal);
+    return;
+  }
 
-    for (const chunk of rewritten.split(/(\s+)/)) {
+  const payload = {
+    bidang: {
+      nama: field.nama,
+      kataKunci: field.kataKunci.slice(0, 12),
+      gaya: field.gaya.slice(0, 120),
+    },
+    lowongan: jobDescription.slice(0, 1000),
+    konteks: label,
+    teksAsli: text,
+  };
+
+  let full = "";
+  try {
+    for await (const delta of llmStream(config, {
+      system: REWRITE_SYSTEM,
+      user: `<data>\n${JSON.stringify(payload)}\n</data>\n\nTulis ulang teksAsli untuk bidang di atas. Balas teks revisinya saja.`,
+      maxTokens: 300,
+      temperature: 0.35,
+      signal,
+    })) {
       if (signal?.aborted) {
         throw Object.assign(new Error("Stream dibatalkan"), {
           name: "AbortError",
         });
       }
-      await sleep(18);
-      if (chunk) yield { type: "delta", text: chunk };
+      full += delta;
+      yield { type: "delta", text: delta };
     }
-
-    yield {
-      type: "done",
-      text: rewritten,
-      guardrail: checkGuardrail(text, rewritten),
-    };
+  } catch (error) {
+    if ((error as Error).name === "AbortError") throw error;
+    logWarn("Rewrite AI gagal, memakai penulisan ulang lokal", {
+      reason: error instanceof Error ? error.message : "unknown",
+    });
+    yield* localRewrite(text, mockRewriteText(cv, field, target), signal);
     return;
-  }
-
-  const client = getAnthropic();
-  const stream = client.messages.stream(
-    {
-      model: env.ANTHROPIC_MODEL,
-      max_tokens: 500,
-      system: REWRITE_SYSTEM,
-      messages: [
-        {
-          role: "user",
-          content: `<data>\n${JSON.stringify(
-            {
-              bidang: {
-                nama: field.nama,
-                kataKunci: field.kataKunci,
-                gaya: field.gaya,
-              },
-              deskripsiLowongan: jobDescription.slice(0, 4000),
-              konteks: label,
-              teksAsli: text,
-            },
-            null,
-            2,
-          )}\n</data>\n\nTulis ulang teksAsli untuk bidang di atas. Balas teks revisinya saja.`,
-        },
-      ],
-    },
-    { signal },
-  );
-
-  let full = "";
-
-  for await (const event of stream) {
-    if (
-      event.type === "content_block_delta" &&
-      event.delta.type === "text_delta"
-    ) {
-      full += event.delta.text;
-      yield { type: "delta", text: event.delta.text };
-    }
   }
 
   const finalText = full.trim();
