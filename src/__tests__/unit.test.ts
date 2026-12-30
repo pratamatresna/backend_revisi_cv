@@ -1,6 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildMockAnalysis } from "../services/ai/mock.js";
+import {
+  buildFallbackCv,
+  groundGenerated,
+  normalizeGeneratedCv,
+} from "../services/ai/generate.service.js";
 import { heuristicExtract } from "../services/ai/heuristicExtract.js";
 import { checkGuardrail } from "../services/ai/guardrail.service.js";
 import {
@@ -239,6 +244,104 @@ describe("applyDecisions", () => {
     const result = applyDecisions(baseCv(), []);
     expect(result.cv.pengalamanOrganisasi).toHaveLength(1);
     expect(result.cv.pengalamanOrganisasi[0].id).toBe("o2");
+  });
+});
+
+describe("generate CV dari deskripsi", () => {
+  const description = `SHEILLA CUT AGUSTINA
+
+PROFIL SINGKAT
+
+Saya merupakan lulusan SMA yang memiliki semangat kerja tinggi, disiplin, jujur, dan bertanggung jawab. Memiliki kemauan kuat untuk belajar hal baru, mengembangkan kemampuan diri, serta beradaptasi dengan lingkungan kerja. Mampu bekerja secara individu maupun dalam tim, mudah menerima arahan, dan memiliki komitmen untuk menyelesaikan pekerjaan dengan baik. Saya siap bekerja keras, menerima tantangan, serta memberikan kontribusi dan kinerja terbaik bagi perusahaan.`;
+
+  it("menyusun CV fallback sesuai deskripsi pengguna", () => {
+    const cv = buildFallbackCv(description);
+    expect(cv.header.nama).toBe("SHEILLA CUT AGUSTINA");
+    expect(cv.header.nama).not.toBe("Raka Pratama");
+    expect(cv.profil).toContain("lulusan SMA");
+    expect(cv.pendidikan[0]).toMatchObject({ gelar: "SMA", poin: [] });
+    expect(cv.keahlian.lainnya).toEqual(
+      expect.arrayContaining([
+        "Disiplin",
+        "Jujur",
+        "Tanggung Jawab",
+        "Kerja Sama Tim",
+        "Adaptif",
+        "Kemauan Belajar",
+      ]),
+    );
+    expect(cv.header.foto).toBeUndefined();
+    expect(cv.pengalamanKerja).toEqual([]);
+  });
+
+  it("memasang foto hanya bila pengguna memberikannya", () => {
+    const photo = "data:image/png;base64,AAAA";
+    const cv = buildFallbackCv(description, photo);
+    expect(cv.header.foto).toBe(photo);
+  });
+
+  it("tetap membaca nama dan profil tanpa judul bagian", () => {
+    const cv = buildFallbackCv(
+      "Sheilla Cut Agustina\nSaya lulusan SMA yang disiplin dan siap bekerja keras.",
+    );
+    expect(cv.header.nama).toBe("Sheilla Cut Agustina");
+    expect(cv.profil).toContain("disiplin");
+    expect(cv.pendidikan[0]?.gelar).toBe("SMA");
+  });
+
+  it("menormalkan JSON keluaran LLM yang tidak lengkap", () => {
+    const cv = normalizeGeneratedCv({
+      header: { nama: "Sheilla Cut Agustina" },
+      profil: "Profil singkat.",
+      keahlian: { lainnya: "Disiplin, Jujur" },
+    });
+    expect(cv.header.nama).toBe("Sheilla Cut Agustina");
+    expect(cv.profil).toBe("Profil singkat.");
+    expect(cv.keahlian.lainnya).toEqual(["Disiplin", "Jujur"]);
+    expect(cv.pendidikan).toEqual([]);
+    expect(cv.pengalamanKerja).toEqual([]);
+  });
+
+  it("membuang karangan LLM yang tidak ada di deskripsi", () => {
+    const fallback = buildFallbackCv(description);
+    const parsed = normalizeGeneratedCv({
+      header: { nama: "Raka Pratama", kontak: "08123456789" },
+      profil:
+        "Profesional berpengalaman di bidang keuangan dengan banyak prestasi.",
+      pendidikan: [
+        { gelar: "S2 Manajemen", institusi: "Universitas Palsu" },
+      ],
+      pengalamanKerja: [
+        {
+          jabatan: "Manager",
+          perusahaan: "PT Palsu",
+          poin: [{ teksAsli: "Memimpin tim" }],
+        },
+      ],
+      keahlian: { lainnya: ["Disiplin"] },
+    });
+
+    const cv = groundGenerated(parsed, fallback, description);
+    expect(cv.header.nama).toBe("SHEILLA CUT AGUSTINA");
+    expect(cv.header.kontak).toBe("");
+    expect(cv.profil).toBe(fallback.profil);
+    expect(cv.pendidikan[0]?.gelar).toBe("SMA");
+    expect(cv.pengalamanKerja).toEqual([]);
+    expect(cv.pengalamanOrganisasi).toEqual([]);
+    expect(cv.keahlian.lainnya).toContain("Disiplin");
+    expect(cv.header.foto).toBeUndefined();
+  });
+
+  it("menyediakan bidang umum dengan urutan template CV", () => {
+    const umum = FIELD_SEED.find((field) => field.slug === "umum");
+    expect(umum).toBeDefined();
+    expect(umum?.urutanBagian).toEqual([
+      "profil",
+      "pendidikan",
+      "pengalamanKerja",
+      "pengalamanOrganisasi",
+      "keahlian",
+    ]);
   });
 });
 

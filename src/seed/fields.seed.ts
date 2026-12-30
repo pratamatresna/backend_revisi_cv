@@ -8,7 +8,35 @@ const defaultOrder = [
   "pengalamanOrganisasi",
 ];
 
+const templateOrder = [
+  "profil",
+  "pendidikan",
+  "pengalamanKerja",
+  "pengalamanOrganisasi",
+  "keahlian",
+];
+
 export const FIELD_SEED: TargetField[] = [
+  {
+    slug: "umum",
+    nama: "Umum / Fresh Graduate",
+    kataKunci: [
+      "komunikasi",
+      "kerja sama tim",
+      "disiplin",
+      "tanggung jawab",
+      "kemauan belajar",
+      "adaptif",
+      "administrasi",
+      "Microsoft Office",
+    ],
+    bagianUtama: ["profil", "keahlian"],
+    // Mengikuti urutan bagian Template_cv.pdf.
+    urutanBagian: templateOrder,
+    gaya:
+      "ringkas dan jujur; tonjolkan sikap kerja, kemauan belajar, dan kontribusi. Susunan mengikuti template CV umum: Profil, Pendidikan, Pengalaman Kerja, Pengalaman Organisasi, Keahlian",
+    isActive: true,
+  },
   {
     slug: "ui-ux",
     nama: "UI/UX Designer",

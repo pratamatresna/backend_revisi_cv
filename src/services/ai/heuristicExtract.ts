@@ -11,7 +11,9 @@ const SECTION_ALIASES: Record<SectionKey, string[]> = {
   profil: [
     "profil",
     "profile",
+    "profil singkat",
     "ringkasan",
+    "ringkasan singkat",
     "ringkasan profil",
     "summary",
     "tentang saya",

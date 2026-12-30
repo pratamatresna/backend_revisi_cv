@@ -83,14 +83,20 @@ export const cvSchema = z.object({
   keahlian: keahlianSchema,
 });
 
+export const photoSchema = z
+  .string()
+  .max(3_000_000)
+  .regex(/^data:image\/(png|jpe?g|gif|bmp);base64,/i, "Foto tidak valid");
+
 export const parseSchema = z.object({
   text: z.string().min(1).max(200_000),
   filename: z.string().max(300).optional(),
-  photo: z
-    .string()
-    .max(3_000_000)
-    .regex(/^data:image\/(png|jpe?g|gif|bmp);base64,/i, "Foto tidak valid")
-    .optional(),
+  photo: photoSchema.optional(),
+});
+
+export const generateSchema = z.object({
+  description: z.string().trim().min(10).max(20_000),
+  photo: photoSchema.optional(),
 });
 
 export const masterSaveSchema = z.object({

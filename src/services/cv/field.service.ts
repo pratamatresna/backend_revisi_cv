@@ -3,6 +3,7 @@ import { FIELD_SEED } from "../../seed/fields.seed.js";
 import { ApiError } from "../../utils/ApiError.js";
 
 const FIELD_ORDER = [
+  "umum",
   "ui-ux",
   "it-support",
   "web-developer",
@@ -17,10 +18,11 @@ export const fieldService = {
   async list() {
     await targetFieldRepository.bulkUpsert(FIELD_SEED);
     const fields = await targetFieldRepository.listActive();
-    return [...fields].sort(
-      (a, b) =>
-        FIELD_ORDER.indexOf(a.slug) - FIELD_ORDER.indexOf(b.slug),
-    );
+    const rank = (slug: string) => {
+      const index = FIELD_ORDER.indexOf(slug);
+      return index === -1 ? FIELD_ORDER.length : index;
+    };
+    return [...fields].sort((a, b) => rank(a.slug) - rank(b.slug));
   },
 
   async getOrThrow(slug: string) {
