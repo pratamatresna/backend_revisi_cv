@@ -213,11 +213,32 @@ function detectEducation(
   );
   const standalone = text.match(/\b(SMA|SMK|MA|SLTA)\b/i);
   const gelarRaw = level?.[1] ?? standalone?.[1];
-  if (!gelarRaw) return null;
+  if (gelarRaw) {
+    const gelar =
+      gelarRaw.toUpperCase() === "SLTA" ? "SMA" : gelarRaw.toUpperCase();
+    return { gelar, institusi };
+  }
 
-  const gelar =
-    gelarRaw.toUpperCase() === "SLTA" ? "SMA" : gelarRaw.toUpperCase();
-  return { gelar, institusi };
+  // Deskripsi berbahasa Inggris dengan mode keluaran Indonesia.
+  if (/\b(phd|doctorate|doctoral|s3)\b/i.test(text)) {
+    return { gelar: "S3", institusi };
+  }
+  if (/\b(master'?s?(?:\s+degree)?|postgraduate|s2)\b/i.test(text)) {
+    return { gelar: "S2", institusi };
+  }
+  if (/\b(bachelor'?s?(?:\s+degree)?|undergraduate|s1)\b/i.test(text)) {
+    return { gelar: "S1", institusi };
+  }
+  if (/\b(diploma|associate\s+degree|d3|d4)\b/i.test(text)) {
+    return { gelar: "D3/D4", institusi };
+  }
+  if (/\b(vocational\s+high\s+school|smk)\b/i.test(text)) {
+    return { gelar: "SMK", institusi };
+  }
+  if (/\b(high\s+school|senior\s+high\s+school|sma)\b/i.test(text)) {
+    return { gelar: "SMA", institusi };
+  }
+  return null;
 }
 
 function detectSkills(

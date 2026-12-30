@@ -460,6 +460,17 @@ describe("mode bahasa dan permintaan revisi", () => {
     expect(cv.keahlian.lainnya).toContain("Discipline");
   });
 
+  it("mode bahasa Indonesia memahami jenjang pendidikan dari deskripsi Inggris", () => {
+    const cv = buildFallbackCv(
+      "JOHN DOE\n\nI am a high school graduate with a strong work ethic.",
+      undefined,
+      "id",
+    );
+    expect(cv.bahasa).toBe("id");
+    expect(cv.pendidikan[0]?.gelar).toBe("SMA");
+    expect(cv.pengalamanKerja[0]?.jabatan).toBe("Staf Administrasi");
+  });
+
   it("menerima permintaan revisi pengguna pada schema rewrite", () => {
     const parsed = rewriteSchema.safeParse({
       cv: SAMPLE_CV,
