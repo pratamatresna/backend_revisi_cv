@@ -464,9 +464,29 @@ export function groundGenerated(
   cv.pengalamanOrganisasi =
     groundedOrg.length > 0 ? groundedOrg : fallback.pengalamanOrganisasi;
 
-  pushUnique(cv.keahlian.bahasa, fallback.keahlian.bahasa);
-  pushUnique(cv.keahlian.software, fallback.keahlian.software);
-  pushUnique(cv.keahlian.lainnya, fallback.keahlian.lainnya);
+  // Keahlian juga harus berasal dari deskripsi atau hasil deteksi lokal.
+  const groundSkills = (aiItems: string[], fallbackItems: string[]) => {
+    const known = new Set(fallbackItems.map((item) => normalizeText(item)));
+    const kept = aiItems.filter(
+      (item) =>
+        known.has(normalizeText(item)) ||
+        normalizedIncludes(description, item),
+    );
+    pushUnique(kept, fallbackItems);
+    return kept;
+  };
+  cv.keahlian.bahasa = groundSkills(
+    cv.keahlian.bahasa,
+    fallback.keahlian.bahasa,
+  );
+  cv.keahlian.software = groundSkills(
+    cv.keahlian.software,
+    fallback.keahlian.software,
+  );
+  cv.keahlian.lainnya = groundSkills(
+    cv.keahlian.lainnya,
+    fallback.keahlian.lainnya,
+  );
   if (!cv.keahlian.portofolio && fallback.keahlian.portofolio) {
     cv.keahlian.portofolio = fallback.keahlian.portofolio;
   }

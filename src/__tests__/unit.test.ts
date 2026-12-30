@@ -318,7 +318,10 @@ Saya merupakan lulusan SMA yang memiliki semangat kerja tinggi, disiplin, jujur,
           poin: [{ teksAsli: "Memimpin tim" }],
         },
       ],
-      keahlian: { lainnya: ["Disiplin"] },
+      keahlian: {
+        software: ["Microsoft Excel"],
+        lainnya: ["Disiplin", "Komunikasi"],
+      },
     });
 
     const cv = groundGenerated(parsed, fallback, description);
@@ -328,7 +331,9 @@ Saya merupakan lulusan SMA yang memiliki semangat kerja tinggi, disiplin, jujur,
     expect(cv.pendidikan[0]?.gelar).toBe("SMA");
     expect(cv.pengalamanKerja).toEqual([]);
     expect(cv.pengalamanOrganisasi).toEqual([]);
+    expect(cv.keahlian.software).toEqual([]);
     expect(cv.keahlian.lainnya).toContain("Disiplin");
+    expect(cv.keahlian.lainnya).not.toContain("Komunikasi");
     expect(cv.header.foto).toBeUndefined();
   });
 
