@@ -16,7 +16,9 @@ const DEFAULTS: Record<
   { model: string; baseUrl: string }
 > = {
   gemini: {
-    model: "gemini-2.5-flash",
+    // Key format baru "AQ." tidak lagi dilayani model 2.5; pakai Flash-Lite
+    // agar gratis, cepat, dan hemat token.
+    model: "gemini-3.5-flash-lite",
     // Native Gemini REST API: mendukung key format baru "AQ." via x-goog-api-key.
     baseUrl: "https://generativelanguage.googleapis.com/v1beta",
   },
