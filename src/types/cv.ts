@@ -67,6 +67,7 @@ export interface Keahlian {
 }
 
 export interface CV {
+  bahasa?: "id" | "en";
   header: CVHeader;
   profil: string;
   profilRevisi?: string;

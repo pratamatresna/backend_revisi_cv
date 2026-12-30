@@ -13,6 +13,11 @@ import {
   WidthType,
 } from "docx";
 import type { CV, SectionKey } from "../../types/cv.js";
+import {
+  labelsFor,
+  resolveCvLanguage,
+  type CvLabels,
+} from "../../utils/language.js";
 import { applyDecisions } from "./exportCv.js";
 
 type Photo = {
@@ -65,12 +70,12 @@ function bullet(text: string) {
   });
 }
 
-function labelParagraph(label: string, value: string) {
+function labelParagraph(label: string, value: string, sep = " : ") {
   return new Paragraph({
     spacing: { after: 20 },
     alignment: AlignmentType.JUSTIFIED,
     children: [
-      new TextRun({ text: `${label} : `, bold: true }),
+      new TextRun({ text: `${label}${sep}`, bold: true }),
       new TextRun({ text: value }),
     ],
   });
@@ -80,6 +85,7 @@ function contactParagraph(
   label: string,
   value?: string,
   link?: string,
+  sep = " : ",
 ) {
   if (!value) return null;
 
@@ -92,18 +98,19 @@ function contactParagraph(
 
   return new Paragraph({
     spacing: { after: 20 },
-    children: [new TextRun({ text: `${label} : `, bold: true }), valueRun],
+    children: [new TextRun({ text: `${label}${sep}`, bold: true }), valueRun],
   });
 }
 
 function headerChildren(cv: CV): (Paragraph | Table)[] {
+  const t = labelsFor(resolveCvLanguage(cv));
   const photo = parsePhoto(cv.header.foto);
   const info: Paragraph[] = [
     new Paragraph({
       spacing: { after: 120 },
       children: [
         new TextRun({
-          text: cv.header.nama || "Nama Lengkap",
+          text: cv.header.nama || t.fullName,
           bold: true,
           size: 36,
         }),
@@ -112,19 +119,21 @@ function headerChildren(cv: CV): (Paragraph | Table)[] {
   ];
 
   const contacts = [
-    contactParagraph("Kontak", cv.header.kontak),
+    contactParagraph(t.contact, cv.header.kontak, undefined, t.sep),
     contactParagraph(
-      "Email",
+      t.email,
       cv.header.email,
       cv.header.email ? `mailto:${cv.header.email}` : undefined,
+      t.sep,
     ),
-    contactParagraph("LinkedIn", cv.header.linkedin, cv.header.linkedin),
+    contactParagraph(t.linkedin, cv.header.linkedin, cv.header.linkedin, t.sep),
     contactParagraph(
-      "Portofolio",
+      t.portfolio,
       cv.header.portofolio,
       cv.header.portofolio,
+      t.sep,
     ),
-    contactParagraph("Domisili", cv.header.domisili),
+    contactParagraph(t.location, cv.header.domisili, undefined, t.sep),
   ].filter((item): item is Paragraph => Boolean(item));
 
   info.push(...contacts);
@@ -164,10 +173,11 @@ function headerChildren(cv: CV): (Paragraph | Table)[] {
 
 function renderSection(cv: CV, section: SectionKey): Paragraph[] {
   const nodes: Paragraph[] = [];
+  const t: CvLabels = labelsFor(resolveCvLanguage(cv));
 
   if (section === "profil") {
     if (!cv.profil.trim()) return [];
-    nodes.push(sectionHeading("Profil"));
+    nodes.push(sectionHeading(t.profile));
     nodes.push(
       new Paragraph({
         alignment: AlignmentType.JUSTIFIED,
@@ -180,7 +190,7 @@ function renderSection(cv: CV, section: SectionKey): Paragraph[] {
 
   if (section === "pendidikan") {
     if (cv.pendidikan.length === 0) return [];
-    nodes.push(sectionHeading("Pendidikan"));
+    nodes.push(sectionHeading(t.education));
 
     for (const entry of cv.pendidikan) {
       nodes.push(
@@ -207,7 +217,7 @@ function renderSection(cv: CV, section: SectionKey): Paragraph[] {
       for (const point of entry.poin) nodes.push(bullet(point.teksAsli));
 
       if (entry.bidang) {
-        nodes.push(labelParagraph("Bidang", entry.bidang));
+        nodes.push(labelParagraph(t.field, entry.bidang, t.sep));
       }
     }
 
@@ -216,7 +226,7 @@ function renderSection(cv: CV, section: SectionKey): Paragraph[] {
 
   if (section === "pengalamanKerja") {
     if (cv.pengalamanKerja.length === 0) return [];
-    nodes.push(sectionHeading("Pengalaman Kerja"));
+    nodes.push(sectionHeading(t.work));
 
     for (const entry of cv.pengalamanKerja) {
       nodes.push(
@@ -254,7 +264,7 @@ function renderSection(cv: CV, section: SectionKey): Paragraph[] {
 
   if (section === "pengalamanOrganisasi") {
     if (cv.pengalamanOrganisasi.length === 0) return [];
-    nodes.push(sectionHeading("Pengalaman Organisasi"));
+    nodes.push(sectionHeading(t.organization));
 
     for (const entry of cv.pengalamanOrganisasi) {
       nodes.push(
@@ -296,19 +306,19 @@ function renderSection(cv: CV, section: SectionKey): Paragraph[] {
     return [];
   }
 
-  nodes.push(sectionHeading("Keahlian"));
+  nodes.push(sectionHeading(t.skills));
   if (cv.keahlian.bahasa.length > 0) {
-    nodes.push(labelParagraph("Bahasa", cv.keahlian.bahasa.join(", ")));
+    nodes.push(labelParagraph(t.languages, cv.keahlian.bahasa.join(", "), t.sep));
   }
   if (cv.keahlian.software.length > 0) {
-    nodes.push(labelParagraph("Software", cv.keahlian.software.join(", ")));
+    nodes.push(labelParagraph(t.software, cv.keahlian.software.join(", "), t.sep));
   }
   if (cv.keahlian.portofolio) {
     nodes.push(
       new Paragraph({
         spacing: { after: 20 },
         children: [
-          new TextRun({ text: "Portofolio : ", bold: true }),
+          new TextRun({ text: `${t.portfolio}${t.sep}`, bold: true }),
           new ExternalHyperlink({
             link: cv.keahlian.portofolio,
             children: [
@@ -323,7 +333,7 @@ function renderSection(cv: CV, section: SectionKey): Paragraph[] {
     );
   }
   if (cv.keahlian.lainnya.length > 0) {
-    nodes.push(labelParagraph("Lainnya", cv.keahlian.lainnya.join(" | ")));
+    nodes.push(labelParagraph(t.others, cv.keahlian.lainnya.join(" | "), t.sep));
   }
 
   return nodes;

@@ -64,6 +64,7 @@ const KeahlianSchema = new Schema(
 
 export const CvSchema = new Schema(
   {
+    bahasa: { type: String, enum: ["id", "en"] },
     header: { type: HeaderSchema, required: true },
     profil: { type: String, default: "" },
     profilRevisi: { type: String },

@@ -7,6 +7,10 @@ import type {
   TargetField,
 } from "../../types/cv.js";
 import { SAMPLE_CV } from "../../seed/sample-cv.js";
+import {
+  resolveCvLanguage,
+  type CvLanguage,
+} from "../../utils/language.js";
 import { collectPointRefs, findTargetText } from "./points.js";
 
 const FIELD_TERMS: Record<string, string[]> = {
@@ -296,7 +300,19 @@ export function scoreText(
   return clamp(score, 5, 98);
 }
 
-function reasonFor(score: number, field: TargetField) {
+function reasonFor(score: number, field: TargetField, lang: CvLanguage) {
+  if (lang === "en") {
+    if (score >= 75) {
+      return `Highly relevant to ${field.nama}; keywords and context are already strong.`;
+    }
+    if (score >= 45) {
+      return `Relevant enough for ${field.nama}; strengthen the keywords and impact.`;
+    }
+    if (score >= 32) {
+      return `Low relevance for ${field.nama}; place it after stronger experience.`;
+    }
+    return `Not relevant to ${field.nama}; removed to keep the CV concise.`;
+  }
   if (score >= 75) {
     return `Sangat relevan dengan ${field.nama}; kata kunci dan konteksnya sudah kuat.`;
   }
@@ -315,6 +331,7 @@ export function buildMockAnalysis(
   jobDescription = "",
 ): AnalysisResult {
   const tokens = jobTokens(jobDescription);
+  const lang = resolveCvLanguage(cv);
   const refs = collectPointRefs(cv);
   const pointScores: PointAnalysis[] = [];
 
@@ -338,7 +355,7 @@ export function buildMockAnalysis(
           pointId: point.id,
           skorRelevansi: score,
           rekomendasi: recommendationFor(score),
-          alasan: reasonFor(score, field),
+          alasan: reasonFor(score, field, lang),
         });
       }
     }
@@ -420,9 +437,13 @@ export function buildMockAnalysis(
       rekomendasi:
         profileScore >= 75 ? "pertahankan" : "tulis-ulang",
       alasan:
-        profileScore >= 75
-          ? `Profil sudah selaras dengan ${field.nama}.`
-          : `Profil perlu disesuaikan dengan bahasa dan prioritas ${field.nama}.`,
+        lang === "en"
+          ? profileScore >= 75
+            ? `The profile already aligns with ${field.nama}.`
+            : `The profile should be adjusted to the language and priorities of ${field.nama}.`
+          : profileScore >= 75
+            ? `Profil sudah selaras dengan ${field.nama}.`
+            : `Profil perlu disesuaikan dengan bahasa dan prioritas ${field.nama}.`,
     },
     poin: pointScores.length
       ? pointScores
@@ -432,7 +453,7 @@ export function buildMockAnalysis(
           pointId: ref.pointId,
           skorRelevansi: 40,
           rekomendasi: "turunkan-prioritas" as Rekomendasi,
-          alasan: reasonFor(40, field),
+          alasan: reasonFor(40, field, lang),
         })),
     keahlian: {
       urutan: sortedSkills,
@@ -442,6 +463,7 @@ export function buildMockAnalysis(
 }
 
 function profileRewrite(cv: CV, field: TargetField) {
+  const lang = resolveCvLanguage(cv);
   const titles = cv.pengalamanKerja
     .slice(0, 2)
     .map((entry) => entry.jabatan)
@@ -455,7 +477,13 @@ function profileRewrite(cv: CV, field: TargetField) {
 
   let text =
     core ||
-    `Profesional dengan pengalaman sebagai ${titles.join(" dan ") || "praktisi"} yang siap berkontribusi untuk posisi ${field.nama}.`;
+    (lang === "en"
+      ? `Professional with experience as ${
+          titles.join(" and ") || "a practitioner"
+        }, ready to contribute to the target role.`
+      : `Profesional dengan pengalaman sebagai ${
+          titles.join(" dan ") || "praktisi"
+        } yang siap berkontribusi untuk posisi ${field.nama}.`);
 
   const normalized = normalizeText(text);
   const hasKeyword = field.kataKunci.some((keyword) =>
@@ -464,7 +492,10 @@ function profileRewrite(cv: CV, field: TargetField) {
 
   if (!hasKeyword) {
     const focus = field.kataKunci.slice(0, 3).join(", ");
-    text += ` Fokus pada ${focus} untuk mendukung kebutuhan ${field.nama}.`;
+    text +=
+      lang === "en"
+        ? ` Focus on ${focus} to support the requirements of the target role.`
+        : ` Fokus pada ${focus} untuk mendukung kebutuhan ${field.nama}.`;
   }
 
   return text.slice(0, 600);
@@ -479,6 +510,7 @@ export function mockRewriteText(
     return profileRewrite(cv, field);
   }
 
+  const lang = resolveCvLanguage(cv);
   const { text } = findTargetText(cv, target);
   const clean = text.replace(/\s+/g, " ").trim();
   const normalized = normalizeText(clean);
@@ -491,7 +523,10 @@ export function mockRewriteText(
   // biarkan teks asli (frontend akan menandainya "pakai asli").
   if (hasKeyword) return clean;
 
-  const suffix = ` untuk mendukung kebutuhan ${field.nama}`;
+  const suffix =
+    lang === "en"
+      ? " to support the requirements of the target role"
+      : ` untuk mendukung kebutuhan ${field.nama}`;
   if (clean.length + suffix.length <= 400) {
     return `${clean.replace(/[.!?]+$/, "")}${suffix}.`;
   }

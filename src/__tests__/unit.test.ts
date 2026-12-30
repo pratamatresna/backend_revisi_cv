@@ -7,6 +7,7 @@ import {
   normalizeGeneratedCv,
 } from "../services/ai/generate.service.js";
 import { heuristicExtract } from "../services/ai/heuristicExtract.js";
+import { mockRewriteText } from "../services/ai/heuristic.js";
 import { checkGuardrail } from "../services/ai/guardrail.service.js";
 import {
   applyDecisions,
@@ -271,7 +272,31 @@ Saya merupakan lulusan SMA yang memiliki semangat kerja tinggi, disiplin, jujur,
       ]),
     );
     expect(cv.header.foto).toBeUndefined();
-    expect(cv.pengalamanKerja).toEqual([]);
+    // Deskripsi singkat dilengkapi pengalaman & organisasi yang bisa dihapus.
+    expect(cv.pengalamanKerja).toHaveLength(1);
+    expect(cv.pengalamanKerja[0].poin.length).toBeGreaterThan(0);
+    expect(cv.pengalamanOrganisasi).toHaveLength(1);
+    expect(cv.profil.length).toBeGreaterThan(450);
+  });
+
+  it("menghasilkan CV berbahasa Inggris bila deskripsinya Inggris", () => {
+    const cv = buildFallbackCv(
+      "JOHN DOE\n\nPROFILE\n\nI am a high school graduate with a strong work ethic. I am disciplined, honest, and responsible, and I work independently and in a team.",
+    );
+    expect(cv.bahasa).toBe("en");
+    expect(cv.header.nama).toBe("JOHN DOE");
+    expect(cv.profil).toMatch(/strong work ethic|disciplined/i);
+    expect(cv.profil.length).toBeGreaterThan(400);
+    expect(cv.profil).not.toMatch(/\bSaya\b/);
+    expect(cv.pendidikan[0]?.gelar).toBe("High School");
+    expect(cv.pengalamanKerja[0]?.jabatan).toBe("Administrative Staff");
+    expect(cv.pengalamanKerja[0]?.poin[0]?.teksAsli).toMatch(
+      /Organized documents/,
+    );
+    expect(cv.pengalamanOrganisasi[0]?.peran).toBe("Active Member");
+    expect(cv.keahlian.lainnya).toEqual(
+      expect.arrayContaining(["Strong Work Ethic", "Discipline", "Honest"]),
+    );
   });
 
   it("memasang foto hanya bila pengguna memberikannya", () => {
@@ -302,7 +327,7 @@ Saya merupakan lulusan SMA yang memiliki semangat kerja tinggi, disiplin, jujur,
     expect(cv.pengalamanKerja).toEqual([]);
   });
 
-  it("membuang karangan LLM yang tidak ada di deskripsi", () => {
+  it("membuang nama, kontak, gelar, dan software karangan tetapi mempertahankan pengalaman tambahan AI", () => {
     const fallback = buildFallbackCv(description);
     const parsed = normalizeGeneratedCv({
       header: { nama: "Raka Pratama", kontak: "08123456789" },
@@ -329,11 +354,11 @@ Saya merupakan lulusan SMA yang memiliki semangat kerja tinggi, disiplin, jujur,
     expect(cv.header.kontak).toBe("");
     expect(cv.profil).toBe(fallback.profil);
     expect(cv.pendidikan[0]?.gelar).toBe("SMA");
-    expect(cv.pengalamanKerja).toEqual([]);
-    expect(cv.pengalamanOrganisasi).toEqual([]);
+    expect(cv.pengalamanKerja[0]?.jabatan).toBe("Manager");
+    expect(cv.pengalamanKerja[0]?.poin[0]?.teksAsli).toBe("Memimpin tim");
+    expect(cv.pengalamanOrganisasi[0]?.peran).toBe("Anggota Aktif");
     expect(cv.keahlian.software).toEqual([]);
     expect(cv.keahlian.lainnya).toContain("Disiplin");
-    expect(cv.keahlian.lainnya).not.toContain("Komunikasi");
     expect(cv.header.foto).toBeUndefined();
   });
 
@@ -345,6 +370,37 @@ Saya merupakan lulusan SMA yang memiliki semangat kerja tinggi, disiplin, jujur,
     });
     const cv = groundGenerated(parsed, fallback, description);
     expect(cv.header.nama).toBe("SHEILLA CUT AGUSTINA");
+  });
+
+  it("memaksa bahasa Inggris untuk deskripsi berbahasa Inggris", () => {
+    const english =
+      "JOHN DOE\n\nPROFILE\n\nI am a high school graduate with a strong work ethic. I am disciplined, honest, and responsible, and I work independently and in a team.";
+    const fallback = buildFallbackCv(english);
+    const parsed = normalizeGeneratedCv({
+      bahasa: "id",
+      header: { nama: "John Doe" },
+      profil: "Lulusan SMA yang disiplin.",
+      keahlian: { lainnya: ["Discipline"] },
+    });
+    const cv = groundGenerated(parsed, fallback, english);
+    expect(cv.bahasa).toBe("en");
+    expect(cv.pendidikan[0]?.gelar).toBe("High School");
+    expect(cv.pengalamanKerja[0]?.jabatan).toBe("Administrative Staff");
+  });
+
+  it("menulis ulang poin CV Inggris dalam bahasa Inggris", () => {
+    const english =
+      "JOHN DOE\n\nPROFILE\n\nI am a high school graduate with a strong work ethic. I am disciplined, honest, and responsible, and I work independently and in a team.";
+    const cv = buildFallbackCv(english);
+    const umum = FIELD_SEED.find((field) => field.slug === "umum")!;
+    const revised = mockRewriteText(cv, umum, {
+      kind: "point",
+      section: "pengalamanKerja",
+      entryId: "kerja-1",
+      pointId: "kerja-1-p1",
+    });
+    expect(revised).toMatch(/to support the requirements/);
+    expect(revised).not.toMatch(/untuk mendukung/);
   });
 
   it("menyediakan bidang umum dengan urutan template CV", () => {

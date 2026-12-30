@@ -71,6 +71,7 @@ export const keahlianSchema = z.object({
 });
 
 export const cvSchema = z.object({
+  bahasa: z.enum(["id", "en"]).optional(),
   header: headerSchema,
   profil: z.string().default(""),
   profilRevisi: z.string().optional(),

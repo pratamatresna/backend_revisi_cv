@@ -6,6 +6,7 @@ import type {
   Poin,
   SectionKey,
 } from "../../types/cv.js";
+import { detectLanguage } from "../../utils/language.js";
 
 const SECTION_ALIASES: Record<SectionKey, string[]> = {
   profil: [
@@ -439,6 +440,7 @@ export function heuristicExtract(input: {
   const bulletMode = lines.some((line) => /^[•●▪◦‣·]/.test(line));
 
   const cv: CV = {
+    bahasa: detectLanguage(input.text),
     header: {
       nama: "",
       kontak: "",

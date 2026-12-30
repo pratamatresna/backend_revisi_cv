@@ -6,6 +6,7 @@ import { cacheKey, cacheGet, cacheSet } from "./cache.js";
 import { heuristicExtract } from "./heuristicExtract.js";
 import { getLlmConfig, llmText, llmLabel } from "./llm.js";
 import { normalizeText } from "./heuristic.js";
+import { detectLanguage } from "../../utils/language.js";
 import { EXTRACT_SYSTEM } from "./prompts.js";
 
 function stripJsonFence(raw: string) {
@@ -38,6 +39,7 @@ function groundCv(
   photo?: string,
 ): CV {
   const cv: CV = { ...parsed };
+  cv.bahasa = heuristic.bahasa ?? detectLanguage(text);
 
   // Nama tidak boleh dikarang. Bila nama dari LLM tidak ada di teks CV
   // (atau masih memakai nama contoh), pakai hasil parser lokal.

@@ -10,6 +10,11 @@ import {
   View,
 } from "@react-pdf/renderer";
 import type { CV, SectionKey } from "../../types/cv.js";
+import {
+  labelsFor,
+  resolveCvLanguage,
+  type CvLabels,
+} from "../../utils/language.js";
 
 // Template ditulis tanpa JSX karena build TypeScript di Vercel tidak
 // mengompilasi file .tsx pada runtime Express. React.createElement memberi
@@ -138,12 +143,12 @@ function Section({
   );
 }
 
-function renderSection(cv: CV, section: SectionKey) {
+function renderSection(cv: CV, section: SectionKey, t: CvLabels) {
   if (section === "profil") {
     if (!cv.profil.trim()) return null;
     return h(
       Section,
-      { key: "profil", title: "Profil" },
+      { key: "profil", title: t.profile },
       h(Text, { style: styles.paragraph }, cv.profil),
     );
   }
@@ -152,7 +157,7 @@ function renderSection(cv: CV, section: SectionKey) {
     if (cv.pendidikan.length === 0) return null;
     return h(
       Section,
-      { key: "pendidikan", title: "Pendidikan" },
+      { key: "pendidikan", title: t.education },
       cv.pendidikan.map((entry) =>
         h(
           View,
@@ -170,7 +175,7 @@ function renderSection(cv: CV, section: SectionKey) {
             ? h(
                 Text,
                 { style: styles.paragraph },
-                h(Text, { style: styles.labelBold }, "Bidang"),
+                h(Text, { style: styles.labelBold }, t.field),
                 ` | ${entry.bidang}`,
               )
             : null,
@@ -183,7 +188,7 @@ function renderSection(cv: CV, section: SectionKey) {
     if (cv.pengalamanKerja.length === 0) return null;
     return h(
       Section,
-      { key: "pengalamanKerja", title: "Pengalaman Kerja" },
+      { key: "pengalamanKerja", title: t.work },
       cv.pengalamanKerja.map((entry) =>
         h(
           View,
@@ -210,7 +215,7 @@ function renderSection(cv: CV, section: SectionKey) {
     if (cv.pengalamanOrganisasi.length === 0) return null;
     return h(
       Section,
-      { key: "pengalamanOrganisasi", title: "Pengalaman Organisasi" },
+      { key: "pengalamanOrganisasi", title: t.organization },
       cv.pengalamanOrganisasi.map((entry) =>
         h(
           View,
@@ -246,12 +251,12 @@ function renderSection(cv: CV, section: SectionKey) {
 
   return h(
     Section,
-    { key: "keahlian", title: "Keahlian" },
+    { key: "keahlian", title: t.skills },
     cv.keahlian.bahasa.length > 0
       ? h(
           Text,
           { style: styles.skillRow },
-          h(Text, { style: styles.labelBold }, "Bahasa : "),
+          h(Text, { style: styles.labelBold }, `${t.languages}${t.sep}`),
           cv.keahlian.bahasa.join(", "),
         )
       : null,
@@ -259,7 +264,7 @@ function renderSection(cv: CV, section: SectionKey) {
       ? h(
           Text,
           { style: styles.skillRow },
-          h(Text, { style: styles.labelBold }, "Software : "),
+          h(Text, { style: styles.labelBold }, `${t.software}${t.sep}`),
           cv.keahlian.software.join(", "),
         )
       : null,
@@ -267,7 +272,7 @@ function renderSection(cv: CV, section: SectionKey) {
       ? h(
           Text,
           { style: styles.skillRow },
-          h(Text, { style: styles.labelBold }, "Portofolio : "),
+          h(Text, { style: styles.labelBold }, `${t.portfolio}${t.sep}`),
           h(
             Link,
             { src: cv.keahlian.portofolio, style: styles.link },
@@ -279,7 +284,7 @@ function renderSection(cv: CV, section: SectionKey) {
       ? h(
           Text,
           { style: styles.skillRow },
-          h(Text, { style: styles.labelBold }, "Lainnya : "),
+          h(Text, { style: styles.labelBold }, `${t.others}${t.sep}`),
           cv.keahlian.lainnya.join(" | "),
         )
       : null,
@@ -288,6 +293,7 @@ function renderSection(cv: CV, section: SectionKey) {
 
 export function CvPdf({ cv, order }: { cv: CV; order: SectionKey[] }) {
   const { header } = cv;
+  const t = labelsFor(resolveCvLanguage(cv));
 
   return h(
     Document,
@@ -302,14 +308,14 @@ export function CvPdf({ cv, order }: { cv: CV; order: SectionKey[] }) {
         h(
           View,
           { style: styles.headerInfo },
-          h(Text, { style: styles.name }, header.nama || "Nama Lengkap"),
+          h(Text, { style: styles.name }, header.nama || t.fullName),
           header.kontak
-            ? h(ContactRow, { label: "Kontak" }, header.kontak)
+            ? h(ContactRow, { label: t.contact }, header.kontak)
             : null,
           header.email
             ? h(
                 ContactRow,
-                { label: "Email" },
+                { label: t.email },
                 h(
                   Link,
                   { src: `mailto:${header.email}`, style: styles.link },
@@ -320,14 +326,14 @@ export function CvPdf({ cv, order }: { cv: CV; order: SectionKey[] }) {
           header.linkedin
             ? h(
                 ContactRow,
-                { label: "LinkedIn" },
+                { label: t.linkedin },
                 h(ContactValue, { value: header.linkedin, link: header.linkedin }),
               )
             : null,
           header.portofolio
             ? h(
                 ContactRow,
-                { label: "Portofolio" },
+                { label: t.portfolio },
                 h(ContactValue, {
                   value: header.portofolio,
                   link: header.portofolio,
@@ -335,11 +341,11 @@ export function CvPdf({ cv, order }: { cv: CV; order: SectionKey[] }) {
               )
             : null,
           header.domisili
-            ? h(ContactRow, { label: "Domisili" }, header.domisili)
+            ? h(ContactRow, { label: t.location }, header.domisili)
             : null,
         ),
       ),
-      order.map((section) => renderSection(cv, section)),
+      order.map((section) => renderSection(cv, section, t)),
     ),
   );
 }
