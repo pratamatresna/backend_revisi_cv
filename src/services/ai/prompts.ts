@@ -74,6 +74,7 @@ Tulis ulang SATU poin CV agar lebih relevan dengan bidang kerja target.
 
 Aturan keras:
 - Gunakan bahasa yang sama dengan teks asli. Jangan menerjemahkan. Jika teks asli berbahasa Inggris, hasil revisi WAJIB berbahasa Inggris; jika Indonesia, gunakan bahasa Indonesia.
+- Bila ada field "permintaanPengguna", WAJIB ikuti permintaan tersebut (gaya, fokus, panjang, istilah, atau bahasa yang diminta pengguna) selama tidak melanggar aturan fakta di bawah.
 - Jangan mengarang angka, persentase, nama klien, perusahaan, tanggal, alat, atau capaian baru.
 - Pertahankan semua fakta dari teks asli.
 - Awali dengan kata kerja aksi, ringkas maksimal sekitar dua baris.

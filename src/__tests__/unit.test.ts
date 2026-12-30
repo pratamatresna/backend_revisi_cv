@@ -16,6 +16,7 @@ import {
 import { encodePng } from "../services/document/photo.service.js";
 import { buildFileName } from "../utils/filename.js";
 import { FIELD_SEED } from "../seed/fields.seed.js";
+import { rewriteSchema } from "../validators/cv.validator.js";
 import { SAMPLE_CV } from "../seed/sample-cv.js";
 import type { CV } from "../types/cv.js";
 
@@ -444,4 +445,42 @@ describe("ekstraksi foto PDF nyata", () => {
       expect(photo!.length).toBeGreaterThan(5_000);
     },
   );
+});
+
+describe("mode bahasa dan permintaan revisi", () => {
+  it("mode bahasa Inggris memaksa template pengalaman berbahasa Inggris", () => {
+    const cv = buildFallbackCv(
+      "SHEILLA CUT AGUSTINA\n\nPROFIL SINGKAT\n\nSaya lulusan SMA yang disiplin, jujur, dan bertanggung jawab.",
+      undefined,
+      "en",
+    );
+    expect(cv.bahasa).toBe("en");
+    expect(cv.pengalamanKerja[0]?.jabatan).toBe("Administrative Staff");
+    expect(cv.pengalamanOrganisasi[0]?.peran).toBe("Active Member");
+    expect(cv.keahlian.lainnya).toContain("Discipline");
+  });
+
+  it("menerima permintaan revisi pengguna pada schema rewrite", () => {
+    const parsed = rewriteSchema.safeParse({
+      cv: SAMPLE_CV,
+      fieldId: "umum",
+      jobDescription: "",
+      target: { kind: "profile" },
+      instruction: "Buat lebih formal dan tekankan pelayanan pelanggan",
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.instruction).toContain("lebih formal");
+    }
+  });
+
+  it("guardrail berbahasa Inggris untuk CV Inggris", () => {
+    const result = checkGuardrail(
+      "Managed 3 projects",
+      "Managed 5 projects",
+      "en",
+    );
+    expect(result.ok).toBe(false);
+    expect(result.violations.join(" ")).toContain("not in the original");
+  });
 });

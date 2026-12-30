@@ -431,9 +431,13 @@ function addFallbackExperience(cv: CV, lang: CvLanguage) {
   }
 }
 
-export function buildFallbackCv(description: string, photo?: string): CV {
+export function buildFallbackCv(
+  description: string,
+  photo?: string,
+  language?: CvLanguage,
+): CV {
   const text = description.trim();
-  const lang = detectLanguage(text);
+  const lang = language ?? detectLanguage(text);
   const cv = heuristicExtract({ text, photo });
   cv.bahasa = lang;
 
@@ -640,9 +644,10 @@ export function groundGenerated(
   fallback: CV,
   description: string,
   photo?: string,
+  language?: CvLanguage,
 ): CV {
   const cv = structuredClone(parsed);
-  const lang = detectLanguage(description);
+  const lang = language ?? detectLanguage(description);
   cv.bahasa = lang;
 
   const parsedName = cv.header.nama.trim();
@@ -779,16 +784,22 @@ export function groundGenerated(
 export async function generateCv(input: {
   description: string;
   photo?: string;
+  bahasa?: CvLanguage;
 }): Promise<{ cv: CV; mode: string }> {
   const description = input.description.trim();
-  const fallback = buildFallbackCv(description, input.photo);
+  const fallback = buildFallbackCv(description, input.photo, input.bahasa);
   const config = getLlmConfig();
 
   if (!config) {
     return { cv: fallback, mode: "heuristic" };
   }
 
-  const key = cacheKey("generate", llmLabel(config), description);
+  const key = cacheKey(
+    "generate",
+    llmLabel(config),
+    input.bahasa ?? "auto",
+    description,
+  );
   const cached = cacheGet<CV>(key);
   if (cached) {
     const cv = structuredClone(cached);
@@ -798,9 +809,16 @@ export async function generateCv(input: {
   }
 
   try {
+    const languageInstruction = input.bahasa
+      ? `\n\nMODE BAHASA WAJIB: ${
+          input.bahasa === "en"
+            ? "English (en). Seluruh isi CV wajib berbahasa Inggris."
+            : "Bahasa Indonesia (id). Seluruh isi CV wajib berbahasa Indonesia."
+        }`
+      : "";
     const raw = await llmText(config, {
       system: GENERATE_SYSTEM,
-      user: `<deskripsi>\n${description.slice(0, 8_000)}\n</deskripsi>\n\nKembalikan JSON valid saja.`,
+      user: `<deskripsi>\n${description.slice(0, 8_000)}\n</deskripsi>${languageInstruction}\n\nKembalikan JSON valid saja.`,
       maxTokens: 3_000,
       temperature: 0.35,
     });
@@ -811,6 +829,7 @@ export async function generateCv(input: {
       fallback,
       description,
       input.photo,
+      input.bahasa,
     );
 
     const toCache = structuredClone(grounded);

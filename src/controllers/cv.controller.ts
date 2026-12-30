@@ -10,6 +10,7 @@ export const cvController = {
     const { cv, mode } = await extractCv(req.body.text as string, {
       filename: req.body.filename as string | undefined,
       photo: req.body.photo as string | undefined,
+      bahasa: req.body.bahasa as "id" | "en" | undefined,
     });
     res.json({ success: true, data: { cv, mode } });
   }),
@@ -18,6 +19,7 @@ export const cvController = {
     const { cv, mode } = await generateCv({
       description: req.body.description as string,
       photo: req.body.photo as string | undefined,
+      bahasa: req.body.bahasa as "id" | "en" | undefined,
     });
     res.json({ success: true, data: { cv, mode } });
   }),

@@ -30,6 +30,7 @@ export const rewriteController = {
         field: field as unknown as TargetField,
         jobDescription: (req.body.jobDescription as string) ?? "",
         target,
+        instruction: (req.body.instruction as string) ?? "",
         signal: abort.signal,
       })) {
         if (chunk.type === "delta") {
@@ -69,6 +70,7 @@ export const rewriteController = {
       const field = await fieldService.getOrThrow(req.body.fieldId as string);
       const cv = req.body.cv as CV;
       const jobDescription = (req.body.jobDescription as string) ?? "";
+      const instruction = (req.body.instruction as string) ?? "";
 
       const profileTarget =
         cv.profilKeputusan === "buang"
@@ -118,6 +120,7 @@ export const rewriteController = {
             field: field as unknown as TargetField,
             jobDescription,
             target: item.target,
+            instruction,
             signal: abort.signal,
           })) {
             if (chunk.type === "delta") {

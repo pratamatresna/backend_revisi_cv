@@ -37,9 +37,10 @@ function groundCv(
   heuristic: CV,
   text: string,
   photo?: string,
+  language?: "id" | "en",
 ): CV {
   const cv: CV = { ...parsed };
-  cv.bahasa = heuristic.bahasa ?? detectLanguage(text);
+  cv.bahasa = language ?? heuristic.bahasa ?? detectLanguage(text);
 
   // Nama tidak boleh dikarang. Bila nama dari LLM tidak ada di teks CV
   // (atau masih memakai nama contoh), pakai hasil parser lokal.
@@ -102,7 +103,11 @@ function groundCv(
 
 export async function extractCv(
   text: string,
-  options: { filename?: string; photo?: string } = {},
+  options: {
+    filename?: string;
+    photo?: string;
+    bahasa?: "id" | "en";
+  } = {},
 ): Promise<{
   cv: CV;
   mode: string;
@@ -112,6 +117,7 @@ export async function extractCv(
     filename: options.filename,
     photo: options.photo,
   });
+  if (options.bahasa) heuristic.bahasa = options.bahasa;
   const config = getLlmConfig();
 
   if (!config) {
@@ -121,6 +127,7 @@ export async function extractCv(
   const key = cacheKey(
     "extract",
     llmLabel(config),
+    options.bahasa ?? "auto",
     text,
     options.filename,
     options.photo ? "photo" : "",
@@ -129,15 +136,28 @@ export async function extractCv(
   if (cached) return { cv: structuredClone(cached), mode: "cache" };
 
   try {
+    const languageInstruction = options.bahasa
+      ? `\n\nMODE BAHASA WAJIB: ${
+          options.bahasa === "en"
+            ? "English (en). Terjemahkan isi CV ke bahasa Inggris bila belum."
+            : "Bahasa Indonesia (id). Terjemahkan isi CV ke bahasa Indonesia bila belum."
+        }`
+      : "";
     const raw = await llmText(config, {
       system: EXTRACT_SYSTEM,
-      user: `<cv_text>\n${text.slice(0, 24_000)}\n</cv_text>\n\nKembalikan JSON valid saja.`,
+      user: `<cv_text>\n${text.slice(0, 24_000)}\n</cv_text>${languageInstruction}\n\nKembalikan JSON valid saja.`,
       maxTokens: 4_000,
       temperature: 0,
     });
 
     const parsed = cvSchema.parse(parseJson(raw)) as CV;
-    const grounded = groundCv(parsed, heuristic, text, options.photo);
+    const grounded = groundCv(
+      parsed,
+      heuristic,
+      text,
+      options.photo,
+      options.bahasa,
+    );
     cacheSet(key, grounded, 6 * 60 * 60_000);
     return { cv: grounded, mode: config.provider };
   } catch (error) {

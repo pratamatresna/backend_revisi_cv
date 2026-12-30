@@ -93,11 +93,13 @@ export const parseSchema = z.object({
   text: z.string().min(1).max(200_000),
   filename: z.string().max(300).optional(),
   photo: photoSchema.optional(),
+  bahasa: z.enum(["id", "en"]).optional(),
 });
 
 export const generateSchema = z.object({
   description: z.string().trim().min(10).max(20_000),
   photo: photoSchema.optional(),
+  bahasa: z.enum(["id", "en"]).optional(),
 });
 
 export const masterSaveSchema = z.object({
@@ -125,12 +127,14 @@ export const rewriteSchema = z.object({
   fieldId: z.string().min(1),
   jobDescription: z.string().max(20_000).optional().default(""),
   target: rewriteTargetSchema,
+  instruction: z.string().trim().max(600).optional().default(""),
 });
 
 export const rewriteAllSchema = z.object({
   cv: cvSchema,
   fieldId: z.string().min(1),
   jobDescription: z.string().max(20_000).optional().default(""),
+  instruction: z.string().trim().max(600).optional().default(""),
 });
 
 export const versionCreateSchema = z.object({

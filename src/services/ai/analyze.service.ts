@@ -12,6 +12,7 @@ import { buildMockAnalysis, clamp, recommendationFor } from "./mock.js";
 import { collectPointRefs } from "./points.js";
 import { getLlmConfig, llmLabel, llmText } from "./llm.js";
 import { ANALYSIS_SYSTEM } from "./prompts.js";
+import { detectLanguage, resolveCvLanguage } from "../../utils/language.js";
 
 function parseJson(raw: string) {
   const firstBrace = raw.indexOf("{");
@@ -51,6 +52,9 @@ export async function analyzeCv(
 ): Promise<{ analysis: AnalysisResult; mode: string }> {
   const local = buildMockAnalysis(cv, field, jobDescription);
   const config = getLlmConfig();
+  const cvLang = resolveCvLanguage(cv);
+  const matchesCvLanguage = (reason: string) =>
+    !reason || detectLanguage(reason) === cvLang;
 
   if (!config) {
     return {
@@ -125,11 +129,13 @@ export async function analyzeCv(
       const update = llmPoints.get(point.pointId);
       if (!update) return point;
       const score = clamp(update.skor, 0, 100);
+      const reason = update.alasan.trim();
       return {
         ...point,
         skorRelevansi: score,
         rekomendasi: update.rekomendasi ?? recommendationFor(score),
-        alasan: update.alasan.trim() || point.alasan,
+        alasan:
+          reason && matchesCvLanguage(reason) ? reason : point.alasan,
       };
     });
 
@@ -141,7 +147,9 @@ export async function analyzeCv(
           ? {
               skor: clamp(compact.profil.skor, 0, 100),
               rekomendasi: compact.profil.rekomendasi,
-              alasan: compact.profil.alasan.trim() || local.profil.alasan,
+              alasan: matchesCvLanguage(compact.profil.alasan.trim())
+                ? compact.profil.alasan.trim() || local.profil.alasan
+                : local.profil.alasan,
             }
           : local.profil,
       poin: mergedPoints,

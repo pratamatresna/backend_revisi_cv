@@ -7,6 +7,7 @@ function extractNumbers(text: string) {
 export function checkGuardrail(
   original: string,
   revised: string,
+  lang: "id" | "en" = "id",
 ): GuardrailResult {
   const violations: string[] = [];
   const originalNumbers = new Set(extractNumbers(original));
@@ -14,16 +15,26 @@ export function checkGuardrail(
 
   for (const number of revisedNumbers) {
     if (!originalNumbers.has(number)) {
-      violations.push(`Angka "${number}" tidak ada di teks asli.`);
+      violations.push(
+        lang === "en"
+          ? `Number "${number}" is not in the original text.`
+          : `Angka "${number}" tidak ada di teks asli.`,
+      );
     }
   }
 
   if (revised.trim().length === 0) {
-    violations.push("Hasil revisi kosong.");
+    violations.push(
+      lang === "en" ? "Revised text is empty." : "Hasil revisi kosong.",
+    );
   }
 
   if (revised.length > 420) {
-    violations.push("Hasil revisi terlalu panjang (lebih dari 420 karakter).");
+    violations.push(
+      lang === "en"
+        ? "Revised text is too long (more than 420 characters)."
+        : "Hasil revisi terlalu panjang (lebih dari 420 karakter).",
+    );
   }
 
   return {
