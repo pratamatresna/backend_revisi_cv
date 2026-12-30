@@ -337,6 +337,16 @@ Saya merupakan lulusan SMA yang memiliki semangat kerja tinggi, disiplin, jujur,
     expect(cv.header.foto).toBeUndefined();
   });
 
+  it("mempertahankan kapitalisasi nama persis seperti input pengguna", () => {
+    const fallback = buildFallbackCv(description);
+    const parsed = normalizeGeneratedCv({
+      header: { nama: "Sheilla Cut Agustina" },
+      profil: fallback.profil,
+    });
+    const cv = groundGenerated(parsed, fallback, description);
+    expect(cv.header.nama).toBe("SHEILLA CUT AGUSTINA");
+  });
+
   it("menyediakan bidang umum dengan urutan template CV", () => {
     const umum = FIELD_SEED.find((field) => field.slug === "umum");
     expect(umum).toBeDefined();

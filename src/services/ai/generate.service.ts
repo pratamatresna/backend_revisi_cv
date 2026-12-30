@@ -398,6 +398,9 @@ export function groundGenerated(
   if (fallbackName) {
     if (!parsedName || looksLikeSample) {
       cv.header.nama = fallbackName;
+    } else if (normalizeText(parsedName) === normalizeText(fallbackName)) {
+      // Pertahankan kapitalisasi persis seperti yang ditulis pengguna.
+      cv.header.nama = fallbackName;
     } else if (normalizeText(parsedName) !== normalizeText(fallbackName)) {
       cv.header.nama = normalizedIncludes(description, parsedName)
         ? parsedName
