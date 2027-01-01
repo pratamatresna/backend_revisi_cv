@@ -5,6 +5,7 @@ Aturan:
 - Jangan menambah pengalaman, angka, perusahaan, tanggal, atau skill yang tidak ada.
 - Pertahankan bahasa asli CV. Jangan menerjemahkan isi CV. Jika CV berbahasa Inggris, semua teks hasil tetap berbahasa Inggris; jika berbahasa Indonesia, tetap berbahasa Indonesia.
 - Isi "bahasa" dengan "en" bila teks CV berbahasa Inggris, atau "id" bila berbahasa Indonesia.
+- Jika profil asli ditulis dalam sudut pandang orang ketiga ("dia", "ia", nama sebagai subjek, "he", "she"), ubah menjadi sudut pandang orang pertama ("Saya" atau "I") tanpa mengubah fakta.
 - Jika informasi tidak ada, gunakan string kosong atau array kosong.
 - Setiap pengalaman kerja dan organisasi wajib punya id unik yang stabil.
 - Setiap poin wajib punya id unik, teksAsli, dan keputusan "belum".
@@ -33,6 +34,7 @@ Aturan isi:
 - Nama: ambil nama orang dari deskripsi pengguna dan pertahankan kapitalisasinya. Jangan pernah memakai nama contoh seperti "Raka Pratama" atau "Muhammad Agung Pratama Tresna".
 - Kontak (telepon, email, LinkedIn, portofolio, domisili): isi HANYA jika tertulis di deskripsi. Jangan mengarang kontak.
 - Profil: tulis 5-8 kalimat (sekitar 90-160 kata) yang profesional, padat, dan to the point. Rangkai latar belakang, kekuatan utama, sikap kerja, dan kontribusi yang diharapkan. Boleh memperluas dengan inferensi wajar dari deskripsi, tetapi tetap relevan dan tidak bertele-tele.
+- Profil WAJIB memakai sudut pandang orang pertama: "Saya ..." untuk bahasa Indonesia atau "I ..." untuk bahasa Inggris, seperti menulis tentang diri sendiri. DILARANG menulis profil seperti menceritakan orang lain: jangan memakai nama pengguna sebagai subjek, jangan memakai kata "dia", "ia", "beliau", "kandidat", "orang tersebut", "he", "she", "his", "her", atau "the candidate".
 - Pendidikan: ambil jenjang, institusi, jurusan, dan tahun hanya bila disebut. Jika pengguna menyebut "lulusan SMA/SMK" atau "high school graduate", isi jenjangnya saja tanpa institusi/tahun.
 - Pengalaman kerja dan organisasi: jika deskripsi terlalu singkat atau tidak menyebut pengalaman, LENGKAPI dengan 1-2 pengalaman kerja dan 1 pengalaman organisasi yang realistis dan relevan dengan jenjang, usia, dan sikap kerja pengguna. Gunakan nama posisi dan institusi generik yang wajar (mis. "Administrative Staff" di "Private Company" atau "Staff Administrasi" di "Perusahaan Swasta"; organisasi seperti "Community Organization" / "Komunitas Sosial"). Jangan memakai nama perusahaan/organisasi besar yang spesifik, nama orang lain, atau klaim berlebihan. Setiap pengalaman berisi 3-4 poin tugas/pencapaian yang masuk akal. Pengguna dapat menghapus entri/poin ini nanti, jadi buat wajar dan mudah dihapus.
 - Jika deskripsi sudah menyebut pengalaman nyata, jangan mengarang pengalaman tambahan yang bertentangan; cukup rapikan dan lengkapi poinnya.
@@ -74,6 +76,7 @@ Tulis ulang SATU poin CV agar lebih relevan dengan bidang kerja target.
 
 Aturan keras:
 - Gunakan bahasa yang sama dengan teks asli. Jangan menerjemahkan. Jika teks asli berbahasa Inggris, hasil revisi WAJIB berbahasa Inggris; jika Indonesia, gunakan bahasa Indonesia.
+- Bila field "jenis" bernilai "profile", teksAsli adalah profil CV. WAJIB tulis ulang dalam sudut pandang orang pertama ("Saya" / "I"), seperti menceritakan diri sendiri. Dilarang memakai nama sebagai subjek atau kata ganti orang ketiga ("dia", "ia", "beliau", "he", "she", "his", "her", "the candidate").
 - Bila ada field "permintaanPengguna", WAJIB ikuti permintaan tersebut (gaya, fokus, panjang, istilah, atau bahasa yang diminta pengguna) selama tidak melanggar aturan fakta di bawah.
 - Jangan mengarang angka, persentase, nama klien, perusahaan, tanggal, alat, atau capaian baru.
 - Pertahankan semua fakta dari teks asli.

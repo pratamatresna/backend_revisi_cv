@@ -6,7 +6,7 @@ import { cacheKey, cacheGet, cacheSet } from "./cache.js";
 import { heuristicExtract } from "./heuristicExtract.js";
 import { getLlmConfig, llmText, llmLabel } from "./llm.js";
 import { normalizeText } from "./heuristic.js";
-import { detectLanguage } from "../../utils/language.js";
+import { detectLanguage, toFirstPersonProfile } from "../../utils/language.js";
 import { EXTRACT_SYSTEM } from "./prompts.js";
 
 function stripJsonFence(raw: string) {
@@ -73,6 +73,11 @@ function groundCv(
   }
 
   if (!cv.profil.trim() && heuristic.profil) cv.profil = heuristic.profil;
+  cv.profil = toFirstPersonProfile(
+    cv.profil,
+    cv.bahasa ?? "id",
+    cv.header.nama,
+  );
   if (cv.pendidikan.length === 0 && heuristic.pendidikan.length > 0) {
     cv.pendidikan = heuristic.pendidikan;
   }
@@ -121,6 +126,11 @@ export async function extractCv(
   const config = getLlmConfig();
 
   if (!config) {
+    heuristic.profil = toFirstPersonProfile(
+      heuristic.profil,
+      heuristic.bahasa ?? "id",
+      heuristic.header.nama,
+    );
     return { cv: heuristic, mode: "heuristic" };
   }
 
@@ -164,6 +174,11 @@ export async function extractCv(
     logWarn("Ekstraksi AI gagal, memakai parser lokal", {
       reason: error instanceof Error ? error.message : "unknown",
     });
+    heuristic.profil = toFirstPersonProfile(
+      heuristic.profil,
+      heuristic.bahasa ?? "id",
+      heuristic.header.nama,
+    );
     return { cv: heuristic, mode: "heuristic-fallback" };
   }
 }

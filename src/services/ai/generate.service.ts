@@ -8,6 +8,7 @@ import type {
 } from "../../types/cv.js";
 import {
   detectLanguage,
+  toFirstPersonProfile,
   type CvLanguage,
 } from "../../utils/language.js";
 import { cacheGet, cacheKey, cacheSet } from "./cache.js";
@@ -465,7 +466,11 @@ export function buildFallbackCv(
   if (!cv.profil.trim()) {
     cv.profil = extractProfileFromDescription(text, cv.header.nama);
   }
-  cv.profil = expandProfile(cv.profil, lang);
+  cv.profil = toFirstPersonProfile(
+    expandProfile(cv.profil, lang),
+    lang,
+    cv.header.nama,
+  );
 
   if (cv.pendidikan.length === 0) {
     const education = detectEducation(text, lang);
@@ -729,6 +734,7 @@ export function groundGenerated(
   } else if (cv.profil.length < 450) {
     cv.profil = expandProfile(cv.profil, lang);
   }
+  cv.profil = toFirstPersonProfile(cv.profil, lang, cv.header.nama);
 
   // Pendidikan tetap harus disebut di deskripsi (tidak boleh mengarang gelar).
   const groundedEducation = cv.pendidikan

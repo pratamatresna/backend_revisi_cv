@@ -9,6 +9,7 @@ import {
 import { heuristicExtract } from "../services/ai/heuristicExtract.js";
 import { mockRewriteText } from "../services/ai/heuristic.js";
 import { checkGuardrail } from "../services/ai/guardrail.service.js";
+import { toFirstPersonProfile } from "../utils/language.js";
 import {
   applyDecisions,
   normalizeSectionOrder,
@@ -493,5 +494,39 @@ describe("mode bahasa dan permintaan revisi", () => {
     );
     expect(result.ok).toBe(false);
     expect(result.violations.join(" ")).toContain("not in the original");
+  });
+});
+
+describe("profil sudut pandang orang pertama", () => {
+  it("mengubah dia/ia/nama menjadi saya dalam bahasa Indonesia", () => {
+    const result = toFirstPersonProfile(
+      "Dia adalah lulusan SMA yang disiplin. Ia mampu bekerja dalam tim. Budi juga cepat belajar.",
+      "id",
+      "Budi",
+    );
+    expect(result.startsWith("Saya")).toBe(true);
+    expect(result).not.toMatch(/\b(dia|ia|beliau|budi)\b/i);
+    expect(result).toContain("Saya mampu");
+    expect(result).toContain("Saya juga cepat belajar");
+  });
+
+  it("mengubah he/she/his/her menjadi I/my dalam bahasa Inggris", () => {
+    const result = toFirstPersonProfile(
+      "She is a disciplined graduate. Her strengths are honesty and teamwork.",
+      "en",
+      "Jane Doe",
+    );
+    expect(result).toContain("I am a disciplined graduate.");
+    expect(result).toContain("My strengths");
+    expect(result).not.toMatch(/\b(she|her|he|his)\b/i);
+  });
+
+  it("memaksa profil yang belum orang pertama menjadi I am / Saya", () => {
+    expect(toFirstPersonProfile("Disciplined and honest.", "en")).toBe(
+      "I am disciplined and honest.",
+    );
+    expect(toFirstPersonProfile("Disiplin dan jujur.", "id")).toBe(
+      "Saya disiplin dan jujur.",
+    );
   });
 });

@@ -222,3 +222,114 @@ export type CvLabels = (typeof CV_LABELS)[CvLanguage];
 export function labelsFor(language: CvLanguage): CvLabels {
   return CV_LABELS[language];
 }
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function firstPersonCase(_match: string, prefix: string) {
+  const isStart = !prefix || /(?:^|[.!?]\s*)$/.test(prefix);
+  return `${prefix}${isStart ? "Saya" : "saya"}`;
+}
+
+/**
+ * Pastikan teks profil selalu memakai sudut pandang orang pertama.
+ * Mengubah penyebutan orang ketiga (dia/ia/beliau/nama/he/she/his/her)
+ * menjadi "Saya" / "I" tanpa mengubah fakta.
+ */
+export function toFirstPersonProfile(
+  input: string,
+  language: CvLanguage,
+  name?: string,
+): string {
+  let text = input.replace(/\s+/g, " ").trim();
+  if (!text) return "";
+
+  const cleanName = (name ?? "").trim();
+  if (language === "en") {
+    if (cleanName.length > 1) {
+      const namePattern = new RegExp(escapeRegExp(cleanName), "gi");
+      text = text
+        .replace(
+          new RegExp(
+            `(^|[.!?]\\s+)${escapeRegExp(cleanName)}\\s+is\\b`,
+            "gi",
+          ),
+          (_match, prefix: string) => `${prefix}I am`,
+        )
+        .replace(
+          new RegExp(
+            `(^|[.!?]\\s+)${escapeRegExp(cleanName)}\\s+has\\b`,
+            "gi",
+          ),
+          (_match, prefix: string) => `${prefix}I have`,
+        )
+        .replace(
+          new RegExp(
+            `(^|[.!?]\\s+)${escapeRegExp(cleanName)}\\b`,
+            "gi",
+          ),
+          (_match, prefix: string) => `${prefix}I`,
+        )
+        .replace(namePattern, "I");
+    }
+
+    text = text
+      .replace(/\b(he|she)\s+isn't\b/gi, "I am not")
+      .replace(/\b(he|she)\s+is\b/gi, "I am")
+      .replace(/\b(he|she)\s+was\b/gi, "I was")
+      .replace(/\b(he|she)\s+has\b/gi, "I have")
+      .replace(/\b(he|she)\s+had\b/gi, "I had")
+      .replace(/\b(he|she)\s+does\b/gi, "I do")
+      .replace(/\b(he|she)\s+doesn't\b/gi, "I don't")
+      .replace(/\b(he's|she's)\b/gi, "I'm")
+      .replace(/\b(he|she)\b/gi, "I")
+      .replace(/\b(his|her)\b/gi, "my")
+      .replace(/\b(him)\b/gi, "me")
+      .replace(/\b(himself|herself)\b/gi, "myself")
+      .replace(/\b(the\s+candidate|this\s+candidate)\b/gi, "I")
+      .replace(/\bI\s+is\b/g, "I am")
+      .replace(/\bI\s+has\b/g, "I have");
+
+    if (!/\b(i|i'm|i've|i'd|i'll|my|me|myself)\b/i.test(text)) {
+      const lowerFirst = text.charAt(0).toLowerCase() + text.slice(1);
+      text = `I am ${lowerFirst}`;
+    }
+    return text.replace(
+      /(^|[.!?]\s+)(i|my|me|myself)\b/g,
+      (_match, prefix: string, word: string) =>
+        `${prefix}${word.charAt(0).toUpperCase()}${word.slice(1)}`,
+    );
+  }
+
+  if (cleanName.length > 1) {
+    const escaped = escapeRegExp(cleanName);
+    text = text
+      .replace(
+        new RegExp(`(^|[.!?]\\s+)${escaped}\\b`, "gi"),
+        (_match, prefix: string) => `${prefix}Saya`,
+      )
+      .replace(new RegExp(`\\b${escaped}\\b`, "gi"), "saya");
+  }
+
+  text = text
+    .replace(
+      /(^|[.!?]\s+)(dia|ia|beliau)\b/gi,
+      (_match, prefix: string) => firstPersonCase(_match, prefix),
+    )
+    .replace(/\b(dia|ia|beliau)\b/gi, "saya")
+    .replace(/\bdirinya(\s+sendiri)?\b/gi, "diri saya$1")
+    .replace(/\bnamanya\b/gi, "nama saya")
+    .replace(/\b(kandidat ini|kandidat tersebut|orang ini)\b/gi, "saya")
+    .replace(/\bSaya\b/g, "Saya");
+
+  if (!/\b(saya|aku|kami)\b/i.test(text)) {
+    const lowerFirst = text.charAt(0).toLowerCase() + text.slice(1);
+    text = `Saya ${lowerFirst}`;
+  }
+  return text.replace(
+    /(^|[.!?]\s+)(saya|aku|kami)\b/g,
+    (_match, prefix: string, word: string) =>
+      `${prefix}${word.charAt(0).toUpperCase()}${word.slice(1)}`,
+  );
+}

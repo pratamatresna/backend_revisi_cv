@@ -11,7 +11,10 @@ import { getLlmConfig, llmStream } from "./llm.js";
 import { mockRewriteText } from "./mock.js";
 import { findTargetText } from "./points.js";
 import { REWRITE_SYSTEM } from "./prompts.js";
-import { resolveCvLanguage } from "../../utils/language.js";
+import {
+  resolveCvLanguage,
+  toFirstPersonProfile,
+} from "../../utils/language.js";
 
 export type RewriteChunk =
   | { type: "delta"; text: string }
@@ -54,13 +57,14 @@ export async function* streamRewrite(input: {
   const lang = resolveCvLanguage(cv);
   const instruction = input.instruction?.trim().slice(0, 600) ?? "";
 
+  const localTextRaw = mockRewriteText(cv, field, target);
+  const localText =
+    target.kind === "profile"
+      ? toFirstPersonProfile(localTextRaw, lang, cv.header.nama)
+      : localTextRaw;
+
   if (!config) {
-    yield* localRewrite(
-      text,
-      mockRewriteText(cv, field, target),
-      lang,
-      signal,
-    );
+    yield* localRewrite(text, localText, lang, signal);
     return;
   }
 
@@ -72,6 +76,7 @@ export async function* streamRewrite(input: {
     },
     lowongan: jobDescription.slice(0, 1000),
     konteks: label,
+    jenis: target.kind,
     teksAsli: text,
     ...(instruction ? { permintaanPengguna: instruction } : {}),
   };
@@ -102,16 +107,15 @@ export async function* streamRewrite(input: {
     logWarn("Rewrite AI gagal, memakai penulisan ulang lokal", {
       reason: error instanceof Error ? error.message : "unknown",
     });
-    yield* localRewrite(
-      text,
-      mockRewriteText(cv, field, target),
-      lang,
-      signal,
-    );
+    yield* localRewrite(text, localText, lang, signal);
     return;
   }
 
-  const finalText = full.trim();
+  const rawFinal = full.trim();
+  const finalText =
+    target.kind === "profile"
+      ? toFirstPersonProfile(rawFinal, lang, cv.header.nama)
+      : rawFinal;
   yield {
     type: "done",
     text: finalText,

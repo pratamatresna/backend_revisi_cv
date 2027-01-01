@@ -9,6 +9,7 @@ import type {
 import { SAMPLE_CV } from "../../seed/sample-cv.js";
 import {
   resolveCvLanguage,
+  toFirstPersonProfile,
   type CvLanguage,
 } from "../../utils/language.js";
 import { collectPointRefs, findTargetText } from "./points.js";
@@ -478,10 +479,10 @@ function profileRewrite(cv: CV, field: TargetField) {
   let text =
     core ||
     (lang === "en"
-      ? `Professional with experience as ${
+      ? `I am a professional with experience as ${
           titles.join(" and ") || "a practitioner"
         }, ready to contribute to the target role.`
-      : `Profesional dengan pengalaman sebagai ${
+      : `Saya profesional dengan pengalaman sebagai ${
           titles.join(" dan ") || "praktisi"
         } yang siap berkontribusi untuk posisi ${field.nama}.`);
 
@@ -498,7 +499,11 @@ function profileRewrite(cv: CV, field: TargetField) {
         : ` Fokus pada ${focus} untuk mendukung kebutuhan ${field.nama}.`;
   }
 
-  return text.slice(0, 600);
+  return toFirstPersonProfile(
+    text.slice(0, 600),
+    lang,
+    cv.header.nama,
+  );
 }
 
 export function mockRewriteText(
