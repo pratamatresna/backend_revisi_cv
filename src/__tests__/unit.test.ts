@@ -497,6 +497,28 @@ describe("mode bahasa dan permintaan revisi", () => {
   });
 });
 
+describe("urutan bagian CV sesuai keinginan pengguna", () => {
+  it("mempertahankan urutan bagian kustom saat ekspor", () => {
+    const customOrder = [
+      "pendidikan",
+      "keahlian",
+      "profil",
+      "pengalamanKerja",
+      "pengalamanOrganisasi",
+    ] as const;
+    const cv = { ...structuredClone(SAMPLE_CV), urutanBagian: [...customOrder] };
+    const result = applyDecisions(cv, []);
+    expect(result.order).toEqual([...customOrder]);
+    expect(result.cv.urutanBagian).toEqual([...customOrder]);
+  });
+
+  it("memakai urutan eksplisit versi lebih dulu", () => {
+    const cv = { ...structuredClone(SAMPLE_CV), urutanBagian: ["keahlian"] };
+    const result = applyDecisions(cv as CV, ["pendidikan", "profil"]);
+    expect(result.order.slice(0, 2)).toEqual(["pendidikan", "profil"]);
+  });
+});
+
 describe("profil sudut pandang orang pertama", () => {
   it("mengubah dia/ia/nama menjadi saya dalam bahasa Indonesia", () => {
     const result = toFirstPersonProfile(

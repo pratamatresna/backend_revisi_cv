@@ -70,8 +70,17 @@ export const keahlianSchema = z.object({
   lainnya: z.array(z.string()).default([]),
 });
 
+export const sectionKeySchema = z.enum([
+  "profil",
+  "pendidikan",
+  "pengalamanKerja",
+  "pengalamanOrganisasi",
+  "keahlian",
+]);
+
 export const cvSchema = z.object({
   bahasa: z.enum(["id", "en"]).optional(),
+  urutanBagian: z.array(sectionKeySchema).max(5).optional(),
   header: headerSchema,
   profil: z.string().default(""),
   profilRevisi: z.string().optional(),

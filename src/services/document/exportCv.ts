@@ -87,6 +87,8 @@ export function applyDecisions(cv: CV, order: string[]) {
 
   return {
     cv: cloned,
-    order: normalizeSectionOrder(order),
+    order: normalizeSectionOrder(
+      order.length > 0 ? order : (cv.urutanBagian ?? []),
+    ),
   };
 }
